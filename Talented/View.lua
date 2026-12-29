@@ -150,10 +150,10 @@ do
 		button:RegisterForClicks("LeftButtonUp", "RightButtonUp")
 		button:SetScript("OnEnter", function(self)
 			local tree = self:GetParent()
-			Talented:SetTooltipInfo(self, tree.view, tree.tab, self.id)
+			Talented.Tooltip:Show(self, tree.view, tree.tab, self.id)
 		end)
 		button:SetScript("OnLeave", function()
-			Talented:HideTooltipInfo()
+			Talented.Tooltip:Hide()
 		end)
 		button:SetScript("OnClick", function(self, click)
 			local tree = self:GetParent()
@@ -448,7 +448,7 @@ do
 				view:Update()
 			end
 		end
-		self:UpdateTooltip()
+		self.Tooltip:Update()
 	end
 
 	-- The place or the choice of the talents has changed, for one class or for all.

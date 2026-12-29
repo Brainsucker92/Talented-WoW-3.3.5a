@@ -51,6 +51,7 @@ Targets.lua
 Allowed.lua
 Apply.lua
 Display.lua
+Tooltip.lua
 Window.lua
 View.lua
 Options.lua

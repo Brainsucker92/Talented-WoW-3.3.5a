@@ -306,7 +306,6 @@ do
 		build_controls(frame)
 		mark_glyphs()
 		frame:SetScript("OnShow", function()
-			Talented:RegisterEvent("MODIFIER_STATE_CHANGED")
 			SetButtonPulse(TalentMicroButton, 0, 1)
 			PlaySound "TalentScreenOpen"
 			Talented:UpdateMicroButtons()
@@ -316,7 +315,6 @@ do
 			Talented:AbortApply()
 			Menus.Close()
 			Talented:UpdateMicroButtons()
-			Talented:UnregisterEvent("MODIFIER_STATE_CHANGED")
 		end)
 	end
 

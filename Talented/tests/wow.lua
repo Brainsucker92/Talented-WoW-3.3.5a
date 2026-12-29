@@ -36,6 +36,7 @@ end
 function Frame:Hide()
 	if not self._shown then return end
 	self._shown = false
+	self._owner = nil
 	self:ClearFocus()
 	run(self, "OnHide")
 end
@@ -79,10 +80,9 @@ function Frame:GetButtonState() return "NORMAL" end
 function Frame:SetAlpha(alpha) self._alpha = alpha end
 function Frame:GetAlpha() return self._alpha or 1 end
 function Frame:SetDesaturated(gray) self._gray = gray == 1 end
-function Frame:NumLines() return 2 end
-function Frame:IsOwned() return false end
+function Frame:IsOwned(owner) return self._owner == owner end
 function Frame:ClearLines() self._lines = {} end
-function Frame:SetOwner() self._lines = {} end
+function Frame:SetOwner(owner) self._owner, self._lines = owner, {} end
 function Frame:AddLine(text) self._lines[#self._lines + 1] = text end
 function Frame:AddDoubleLine(left, right) self._lines[#self._lines + 1] = left .. " | " .. right end
 
@@ -106,6 +106,22 @@ function Game:frame(name, parent)
 	self.frames[#self.frames + 1] = frame
 	if name then self.env[name] = frame end
 	return frame
+end
+
+-- a tooltip that can be asked for the text of a spell: its name and what game.describe says, by
+-- default nothing; false is a spell the client has no lines for
+function Game:canDescribe(tooltip)
+	local texts, count = {}, 0
+	tooltip.AddFontStrings = function(_, left) texts[#texts + 1] = left end
+	tooltip.SetHyperlink = function(_, link)
+		local spell = tonumber(link:match("spell:(%d+)"))
+		local text = ""
+		if self.describe then text = self.describe(spell) end
+		count = text and 2 or 0
+		texts[1]:SetText("Spell " .. spell)
+		texts[2]:SetText(text or nil)
+	end
+	tooltip.NumLines = function() return count end
 end
 
 function Game:fire(event, ...)
@@ -252,6 +268,7 @@ local function globals(game)
 	env.CreateFrame = function(kind, name, parent)
 		local frame = game:frame(name, parent)
 		frame._mark = kind:lower() == "checkbutton"
+		if kind == "GameTooltip" then game:canDescribe(frame) end
 		return frame
 	end
 	for _, name in ipairs{"UIParent", "GameTooltip", "TalentMicroButton", "GameMenuButtonOptions"} do game:frame(name) end
@@ -277,7 +294,7 @@ local function globals(game)
 	end
 
 	env.IsShiftKeyDown = function() return game.shift end
-	env.IsAltKeyDown = noop
+	env.IsAltKeyDown = function() return game.alt end
 	env.IsModifiedClick = noop
 	env.InCombatLockdown = noop
 	env.IsAddOnLoaded = noop
@@ -507,6 +524,11 @@ function Game:tooltip(tab, index, second)
 	run(self:view(second):GetUIElement(tab, index), "OnEnter")
 	local lines = self.env.GameTooltip._lines
 	return lines[#lines]
+end
+
+function Game:pressAlt(down)
+	self.alt = down
+	self:fire("MODIFIER_STATE_CHANGED", "LALT", down and 1 or 0)
 end
 
 -- the numbers the window shows: the points in a tree, or the rank of the target beside a talent
