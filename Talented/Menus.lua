@@ -169,7 +169,7 @@ do
 		OnAccept = function(self)
 			local name = self.editBox:GetText()
 			self:Hide()
-			Talented:ExportTemplateToUser(name)
+			Talented:ExportTemplateToUser(self.template, name)
 		end,
 		timeout = 0,
 		EditBoxOnEnterPressed = StaticPopupDialogs.TALENTED_IMPORT_URL.EditBoxOnEnterPressed,
@@ -254,7 +254,12 @@ do
 			{text = L["Export template"], hasArrow = true, menuList = sites},
 			{
 				text = L["Send to ..."],
-				func = function() StaticPopup_Show "TALENTED_EXPORT_TO" end
+				func = function()
+					local dialog = StaticPopup_Show "TALENTED_EXPORT_TO"
+					if dialog then
+						dialog.template = template
+					end
+				end
 			},
 			{
 				text = L["Options ..."],

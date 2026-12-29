@@ -170,3 +170,20 @@ check.test("looking at the talents of a pet that is gone does not cost the targe
 	game:choose("Templates", "Primary")
 	check.eq(game:heading(), "Target: Bow")
 end)
+
+check.test("a menu for the pet that is still open when the pet goes does nothing", function()
+	local game = wow.new{class = "HUNTER", pet = {class = "Cunning", free = 16}}
+	game:openTalents()
+	game:build("A", {{1, 1, 1}}, "Cunning")
+	local set = game:find(game.talented.Menus.Actions(), "Set as target")
+	game:choose("Actions", "Set as target")
+	local clear = game:find(game.talented.Menus.Actions(), "Set as target")
+	local pet = game.pet
+	game.pet = nil
+	game:fire("UNIT_PET", "player")
+	clear.func()
+	set.func()
+	game:callPet(pet)
+	game:choose("Templates", "View Pet Spec")
+	check.eq(game:shownTarget(1, 1), 1)
+end)

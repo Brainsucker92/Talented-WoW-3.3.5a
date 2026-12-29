@@ -96,3 +96,13 @@ check.test("the option to always try sends a point even if nothing can be learne
 		check.eq({sent, game.dialog ~= nil}, {expected, false})
 	end
 end)
+
+check.test("the question about a full talent does not name a rank that does not exist", function()
+	local game = editing{free = {5}, profile = {always_call_learn_talents = true}}
+	for _ = 1, 3 do
+		game:click(1, 1)
+		game:accept()
+	end
+	game:click(1, 1)
+	check.eq(game.env.StaticPopupDialogs[game.dialog.which].text:match("%((%d+/%d+)%)"), "3/3")
+end)

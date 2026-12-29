@@ -15,7 +15,7 @@
 ## X-LoadOn-Event: INSPECT_TALENT_READY USE_GLYPH CONFIRM_TALENT_WIPE
 ## X-LoadOn-INSPECT_TALENT_READY: if IsAddOnLoaded"Talented" or not InspectFrame or not InspectFrame:IsShown() then return end AddonLoader:LoadAddOn"Talented" if Talented then Talented:INSPECT_TALENT_READY() end
 ## X-LoadOn-USE_GLYPH: if IsAddOnLoaded"Talented" then return end AddonLoader:LoadAddOn"Talented" if Talented then Talented:USE_GLYPH() end
-## X-LoadOn-CONFIRM_TALENT_WIPE: if IsAddOnLoaded"Talented" then return end AddonLoader:LoadAddOn"Talented" if Talented then Talented:CONFIRM_TALENT_WIPE() end
+## X-LoadOn-CONFIRM_TALENT_WIPE: if IsAddOnLoaded"Talented" then return end local cost = arg1 AddonLoader:LoadAddOn"Talented" if Talented then Talented:CONFIRM_TALENT_WIPE(nil, cost) end
 ## X-Curse-Packaged-Version: v2.4.6c-release
 ## X-Curse-Project-Name: Talented
 ## X-Curse-Project-ID: talented

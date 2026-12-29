@@ -97,3 +97,14 @@ check.test("a glyph that changes while the window is closed is there when it ope
 	game.talented:ToggleGlyphFrame()
 	check.eq({window:IsShown(), window.glyphs[1].glyph:IsShown()}, {true, true})
 end)
+
+check.test("a glyph that is used brings up the active spec", function()
+	local game, window = open{free = {5, 5}}
+	game:press(window.checkbox)
+	check.eq(window.group, 2)
+	game:fire("USE_GLYPH")
+	check.eq({window.group, window.checkbox:GetChecked(), window:IsShown()}, {1, nil, true})
+	game.talented:ToggleGlyphFrame()
+	game:fire("USE_GLYPH")
+	check.eq({window.group, window:IsShown()}, {1, true})
+end)

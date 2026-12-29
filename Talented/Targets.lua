@@ -79,13 +79,21 @@ do
 		end
 	end
 
+	-- without an owner nothing happens: the pet may be gone since the menu was opened
+	local function set(self, template, target)
+		local owner = find_owner(template)
+		if owner then
+			self.own[owner] = target
+		end
+	end
+
 	-- makes the saved template the target of the spec or the pet that could learn it now
 	function Targets:Set(template)
-		self.own[find_owner(template)] = template
+		set(self, template, template)
 	end
 
 	-- the spec or the pet that goes with the template has no target any more
 	function Targets:Clear(template)
-		self.own[find_owner(template)] = nil
+		set(self, template, nil)
 	end
 end

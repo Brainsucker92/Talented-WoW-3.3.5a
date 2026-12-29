@@ -524,7 +524,12 @@ function Talented:ToggleGlyphFrame()
 	end
 end
 
-Talented.USE_GLYPH = Talented.OpenGlyphFrame
+-- a glyph on the cursor can only go to the active spec
+function Talented:USE_GLYPH()
+	build_frame()
+	_G.TalentedGlyphs.group = GetActiveTalentGroup()
+	self:OpenGlyphFrame()
+end
 
 StaticPopupDialogs["CONFIRM_REMOVE_GLYPH"].OnAccept = function(self)
 	if _G.TalentedGlyphs and _G.TalentedGlyphs.group == GetActiveTalentGroup() then

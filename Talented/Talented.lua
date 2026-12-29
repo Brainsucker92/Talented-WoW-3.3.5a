@@ -158,7 +158,9 @@ do
 	function Talented:CONFIRM_TALENT_WIPE(_, cost)
 		local dialog = StaticPopup_Show("CONFIRM_TALENT_WIPE")
 		if dialog then
-			MoneyFrame_Update(dialog:GetName() .. "MoneyFrame", cost)
+			if cost then
+				MoneyFrame_Update(dialog:GetName() .. "MoneyFrame", cost)
+			end
 			local frame = self:Update()
 			if frame then
 				self:SetTemplate()
@@ -275,7 +277,8 @@ do
 		end
 
 		local talent = self.Trees.Of(template.class)[tab][index]
-		ShowDialog(L['Are you sure that you want to learn "%s (%d/%d)" ?']:format(self.Trees.GetName(talent), template[tab][index] + 1, #talent.ranks), tab, index, learner)
+		local ranks = #talent.ranks -- there is no further one, even if the player wants to try
+		ShowDialog(L['Are you sure that you want to learn "%s (%d/%d)" ?']:format(self.Trees.GetName(talent), math.min(template[tab][index] + 1, ranks), ranks), tab, index, learner)
 	end
 end
 
@@ -294,7 +297,7 @@ do
 				if template then
 					Talented:OpenTemplate(Talented.Saved:Add(template, self.name))
 				else
-					Talented:Print("Invalid template")
+					Talented:Print(L["The given template is not a valid one!"])
 				end
 			end,
 			timeout = 0,
@@ -313,14 +316,15 @@ do
 	function Talented:OnCommReceived(prefix, message, distribution, sender)
 		local status, name, code = self:Deserialize(message)
 		if not status or type(name) ~= "string" or type(code) ~= "string" then return end
-
+		if name:trim() == "" then
+			name = L["Imported"]
+		end
 		ShowDialog(sender, name, code)
 	end
 
-	function Talented:ExportTemplateToUser(name)
+	function Talented:ExportTemplateToUser(template, name)
 		name = name and name:trim()
 		if not name or name == "" then return end
-		local template = self:GetShownTemplate()
 		local message = self:Serialize(template.name, self.Template.ToText(template))
 		self:SendCommMessage("Talented", message, "WHISPER", name)
 	end

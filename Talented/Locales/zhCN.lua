@@ -107,7 +107,7 @@ L["http://www.wowhead.com/talent#%s"] = "http://www.wowhead.com/talent#%s"
 L["http://www.wowhead.com/petcalc#%s"] = "http://www.wowhead.com/petcalc#%s"
 L["Send to ..."] = "发送到…"
 L["Enter the name of the character you want to send the template to."] = "输入你想要发送到的玩家的名字。"
-L["Do you want to add the template \"%s\" that %s sent you ?"] = "是否要添加由\"%s\"发送给你的天赋模板？"
+L["Do you want to add the template \"%s\" that %s sent you ?"] = "是否要添加天赋模板\"%s\"（由%s发送给你）？"
 
 --~ L["Pet"] = "宠物"
 L["Options ..."] = "选项…"
