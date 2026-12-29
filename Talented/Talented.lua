@@ -36,9 +36,6 @@ do
 		self:RegisterChatCommand("talented", "OnChatCommand")
 
 		self:RegisterComm("Talented")
-		if self.InitializePet then
-			self:InitializePet()
-		end
 		self.OnInitialize = nil
 	end
 
@@ -115,8 +112,7 @@ do
 		UIParent:UnregisterEvent("CONFIRM_TALENT_WIPE")
 		self:RegisterEvent("USE_GLYPH")
 		self:RegisterEvent("CONFIRM_TALENT_WIPE")
-		self:RegisterEvent("CHARACTER_POINTS_CHANGED")
-		self:RegisterEvent("PLAYER_TALENT_UPDATE")
+		self:ListenToTalents()
 		TalentMicroButton:SetScript("OnClick", ToggleTalentFrame)
 	end
 
@@ -124,11 +120,6 @@ do
 		self:UnhookInspectUI()
 		UIParent:RegisterEvent"USE_GLYPH"
 		UIParent:RegisterEvent"CONFIRM_TALENT_WIPE"
-	end
-
-	function Talented:PLAYER_TALENT_UPDATE()
-		self.Learned:ReadSpecs()
-		self:UpdateViews()
 	end
 
 	function Talented:CONFIRM_TALENT_WIPE(_, cost)
@@ -142,12 +133,6 @@ do
 				dialog:SetFrameLevel(frame:GetFrameLevel() + 5)
 			end
 		end
-	end
-
-	function Talented:CHARACTER_POINTS_CHANGED()
-		self.Learned:ReadSpecs()
-		self:UpdateViews()
-		self:AnswerApply(false)
 	end
 
 	function Talented:UpdateMicroButtons()
@@ -561,14 +546,32 @@ do
 end
 
 -------------------------------------------------------------------------------
--- pet.lua
+-- What the client reports about talents. Everything about talents hears of it from
+-- here and always in the same order: the talents are read, the windows are painted
+-- with everything in them, and then the run that waits for the server is told.
+-- (The glyph window listens for itself, to what matters for glyphs.)
 --
 
 do
+	local function specs_changed(self)
+		self.Learned:ReadSpecs()
+		self:UpdateViews()
+	end
+
+	Talented.PLAYER_TALENT_UPDATE = specs_changed
+	Talented.ACTIVE_TALENT_GROUP_CHANGED = specs_changed
+	Talented.PLAYER_LEVEL_UP = specs_changed
+
+	-- the last one after talents were learned, only now are the points right as well
+	function Talented:CHARACTER_POINTS_CHANGED()
+		specs_changed(self)
+		self:AnswerApply(false)
+	end
+
 	function Talented:PET_TALENT_UPDATE()
-		if not self.Learned:ReadPet() then return end
+		local known = self.Learned:ReadPet()
 		local pet = self.Learner.OfPet()
-		if self.Trees.ChooseTwins(pet) then
+		if known and self.Trees.ChooseTwins(pet) then
 			for _, template in self.Saved:Each() do
 				if template.class == pet.class then
 					self.Template.Fit(template)
@@ -577,23 +580,24 @@ do
 			self:LayoutViews(pet.class)
 		end
 		self:UpdateViews()
-		self:AnswerApply(true)
+		-- a pet can be there before its talents are; without one nothing more can be learned
+		if known or not pet then
+			self:AnswerApply(true)
+		end
 	end
 
 	function Talented:UNIT_PET(_, unit)
 		if unit == "player" then
 			self:PET_TALENT_UPDATE()
-			if not self.Learner.OfPet() then
-				-- the pet is gone, nothing can be learned for it
-				self:UpdateViews()
-				self:AnswerApply(true)
-			end
 		end
 	end
 
-	function Talented:InitializePet()
-		self:RegisterEvent"UNIT_PET"
-		self:RegisterEvent"PET_TALENT_UPDATE"
+	-- from now on, and at first what is known already
+	function Talented:ListenToTalents()
+		for _, event in ipairs{"PLAYER_TALENT_UPDATE", "ACTIVE_TALENT_GROUP_CHANGED", "PLAYER_LEVEL_UP",
+			"CHARACTER_POINTS_CHANGED", "PET_TALENT_UPDATE", "UNIT_PET"} do
+			self:RegisterEvent(event)
+		end
 		self:PET_TALENT_UPDATE()
 	end
 end

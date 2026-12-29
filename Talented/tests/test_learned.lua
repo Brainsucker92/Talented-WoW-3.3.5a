@@ -61,3 +61,19 @@ check.test("the pet can be looked at in the second window, like every other temp
 	game:chooseShift("Templates", "View Pet Spec")
 	check.eq({game:heading(), game:view(true).template.kind}, {"Primary", "pet"})
 end)
+
+check.test("the window and its tabs follow every event the client may report a change with", function()
+	for _, event in ipairs{"PLAYER_TALENT_UPDATE", "ACTIVE_TALENT_GROUP_CHANGED", "CHARACTER_POINTS_CHANGED", "PLAYER_LEVEL_UP"} do
+		local game = wow.new{free = {5, 5}}
+		game:openTalents()
+		local frame = game.env.TalentedFrame
+		local function tab()
+			frame.tabs.spec1._scripts.OnEnter(frame.tabs.spec1)
+			return table.concat(game.env.GameTooltip._lines, ", "):match("Arms | (%d)")
+		end
+		check.eq({frame.checkbox:IsShown(), frame.bactivate:IsShown(), tab()}, {true, false, "0"})
+		game.specs[1].ranks[1][1], game.active = 2, 2
+		game:fire(event)
+		check.eq({frame.checkbox:IsShown(), frame.bactivate:IsShown(), tab(), game:shown(1)}, {false, true, "2", 2}, event)
+	end
+end)

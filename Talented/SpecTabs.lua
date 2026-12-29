@@ -5,7 +5,8 @@ local L = LibStub("AceLocale-3.0"):GetLocale("Talented")
 -- SpecTabs.lua
 --
 -- The tabs beside the main window: one for each spec of the character and one for
--- the pet. A click opens the template, the right button activates the spec.
+-- the pet. A click opens the template, the right button activates the spec. They are
+-- painted together with the window.
 --
 
 do
@@ -166,12 +167,6 @@ do
 		end
 	end
 
-	local function Tabs_OnEvent(self, event, ...)
-		if event ~= "UNIT_PET" or (...) == "player" then
-			Tabs_Update(self)
-		end
-	end
-
 	-- the tabs on the right side of the window; Update brings them up to date
 	function SpecTabs.New(parent)
 		local f = CreateFrame("Frame", nil, parent)
@@ -182,14 +177,6 @@ do
 
 		f:SetPoint("TOPLEFT", parent, "TOPRIGHT", -2, -40)
 		f:SetSize(32, 150)
-
-		f:SetScript("OnEvent", Tabs_OnEvent)
-
-		f:RegisterEvent("UNIT_PET")
-		f:RegisterEvent("PLAYER_LEVEL_UP")
-		f:RegisterEvent("PLAYER_TALENT_UPDATE")
-		f:RegisterEvent("PET_TALENT_UPDATE")
-		f:RegisterEvent("ACTIVE_TALENT_GROUP_CHANGED")
 
 		f.Update = Tabs_Update
 		return f
