@@ -126,7 +126,7 @@ Talented.options = {
 					type = "range",
 					name = L["Icon offset"],
 					desc = L["Distance between icons."],
-					arg = "ReLayout",
+					arg = "LayoutViews",
 					order = 13,
 					min = 42,
 					max = 64,
@@ -136,7 +136,7 @@ Talented.options = {
 					type = "range",
 					name = L["Frame scale"],
 					desc = L["Overall scale of the Talented frame."],
-					arg = "ReLayout",
+					arg = "LayoutViews",
 					order = 14,
 					min = 0.5,
 					max = 1.0,
@@ -146,7 +146,7 @@ Talented.options = {
 					type = "toggle",
 					name = L["Add bottom offset"],
 					desc = L["Add some space below the talents to show the bottom information."],
-					arg = "ReLayout",
+					arg = "LayoutViews",
 					order = 15
 				}
 			}
@@ -172,10 +172,6 @@ Talented.options = {
 
 function Talented:OpenOptionsFrame()
 	LibStub("AceConfigDialog-3.0"):Open("Talented")
-end
-
-function Talented:ReLayout()
-	self:LayoutViews()
 end
 
 -- a profile from the time when only the main window had a place

@@ -4,7 +4,10 @@ _G.Talented = Talented
 local L = LibStub("AceLocale-3.0"):GetLocale("Talented")
 
 -------------------------------------------------------------------------------
--- core.lua
+-- Talented.lua
+--
+-- The addon itself: login, commands on templates, and what comes in from the client
+-- and from other players. Everything else has a file of its own.
 --
 
 do
@@ -32,7 +35,7 @@ do
 		end
 
 		LibStub("AceConfig-3.0"):RegisterOptionsTable("Talented", self.options)
-		self.optionsFrame = LibStub("AceConfigDialog-3.0"):AddToBlizOptions("Talented", "Talented")
+		LibStub("AceConfigDialog-3.0"):AddToBlizOptions("Talented", "Talented")
 		self:RegisterChatCommand("talented", "OnChatCommand")
 
 		self:RegisterComm("Talented")
@@ -172,7 +175,7 @@ do
 end
 
 -------------------------------------------------------------------------------
--- learn.lua
+-- The question before a point is spent
 --
 
 do
@@ -219,7 +222,7 @@ do
 end
 
 -------------------------------------------------------------------------------
--- other.lua
+-- Templates that players send each other
 --
 
 do
@@ -267,14 +270,11 @@ do
 end
 
 -------------------------------------------------------------------------------
--- chat.lua
+-- Links in the chat or in a dialog
 --
 
 do
-	local ipairs, format = ipairs, string.format
-
-	function Talented:WriteToChat(text, ...)
-		if text:find("%", 1, true) then text = text:format(...) end
+	function Talented:WriteToChat(text)
 		local edit = ChatEdit_GetLastActiveWindow and ChatEdit_GetLastActiveWindow() or DEFAULT_CHAT_FRAME.editBox
 		local type = edit:GetAttribute("chatType")
 		local lang = edit.language
@@ -306,8 +306,7 @@ do
 		return GetDialog()
 	end
 
-	function Talented:ShowInDialog(text, ...)
-		if text:find("%", 1, true) then text = text:format(...) end
+	function Talented:ShowInDialog(text)
 		local edit = GetDialog().wideEditBox
 		edit:SetText(text)
 		edit:HighlightText()
@@ -315,7 +314,7 @@ do
 end
 
 -------------------------------------------------------------------------------
--- inspectui.lua
+-- Inspecting other players
 --
 
 do

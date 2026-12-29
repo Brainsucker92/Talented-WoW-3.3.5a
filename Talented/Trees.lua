@@ -202,7 +202,7 @@ do
 				if not talent then
 					return disable_talented("%s:%d:%d MISSING TALENT", class, tab, index)
 				end
-				local name, icon, row, column, _, ranks = GetTalentInfo(tab, index)
+				local name, _, row, column, _, ranks = GetTalentInfo(tab, index)
 				if not name then
 					if not talent.absent then
 						print("inactive talent", class, tab, index)

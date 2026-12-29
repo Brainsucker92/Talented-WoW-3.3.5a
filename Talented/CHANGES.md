@@ -11,7 +11,14 @@ addon.
   sites that no longer work.
 - Fixed bugs in templates, targets, import and the glyph window.
 - Restructured the code into separate modules (templates, talent rules,
-  applying, learning, targets, links, menus, windows).
+  applying, learning, targets, links, menus, windows, tooltip).
+- Other defaults: icons are 48 instead of 64 apart, there is space below the
+  talents, and the glyph window shows the active spec after a change. A setting
+  that was never touched changes with them.
+- "Send to ..." sends the template it was chosen for, Alt shows all ranks in the
+  second window too, and a template opened there is checked like in the main one.
+- Using a glyph brings up the active spec.
+- Completed the translations and removed texts that are no longer used.
 - "Always edit" and profile changes take effect immediately.
 - Matching glyph sockets pulse.
 - Added tests in `tests/`.

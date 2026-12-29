@@ -81,6 +81,15 @@ Whoever has learned talents: a **Spec** of the character, the pet or an inspecte
 says how the points are to be spent, a learner has really spent them.
 _Avoid_: unit, owner, talent group
 
+**Main Window**:
+The window that opens with the talents key. It has everything around the talents: buttons, name, points
+and tabs. Only here can a **Template** be changed, learned or applied.
+_Avoid_: base frame
+
+**Second Window**:
+A window with talents alone, to look at one **Template** beside another. It opens with Shift.
+_Avoid_: alternate view (alternate was once a **Spec**)
+
 **Mode**:
 Whether a window only shows its **Template** ("view") or lets one change it ("edit"). Each window has
 its own template and its own mode.

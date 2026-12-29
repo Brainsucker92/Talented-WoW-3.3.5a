@@ -37,3 +37,25 @@ check.test("every file Talented lists is there", function()
 	listed("Talented.toc", missing)
 	check.eq(missing, {})
 end)
+
+check.test("every own file is listed", function()
+	local toc = io.open("Talented.toc", "rb"):read("*a")
+	local files = io.popen("ls *.lua")
+	for name in files:lines() do check.eq(("\n" .. toc .. "\n"):find("\n" .. name .. "\n", 1, true) ~= nil, true, name) end
+	files:close()
+end)
+
+check.test("the English texts are exactly those that are used", function()
+	local used, defined = {}, {}
+	local files = io.popen("ls *.lua")
+	for name in files:lines() do
+		local text = io.open(name, "rb"):read("*a"):gsub("%-%-[^\n]*", "")
+		for quote, key in text:gmatch("L%[([\"'])(.-)%1%]") do used[key:gsub('\\"', '"')] = true end
+	end
+	files:close()
+	for line in io.lines("Locales/enUS.lua") do
+		local key = line:match('^L%["(.*)"%] = true')
+		if key then defined[key:gsub('\\"', '"')] = true end
+	end
+	check.eq(defined, used)
+end)

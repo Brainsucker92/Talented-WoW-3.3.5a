@@ -3,7 +3,6 @@ if not L then return end
 
 L["Talented - Talent Editor"] = "Talented - Editor de talentos"
 
-L["Layout options"] = "Opciones de aspecto"
 L["Icon offset"] = "Separación de iconos"
 L["Distance between icons."] = "Distancia entre iconos."
 L["Frame scale"] = "Escala de la ventana"
@@ -40,12 +39,9 @@ L["Remove all talent points from this tree."] = "Elimina todos los puntos de tal
 L["%s (%d)"] = "%s (%d)"
 L["Level %d"] = "Nivel %d"
 L["%d/%d"] = "%d/%d"
---~ L["Right-click to unlearn"] = "Botón-dcho para desaprender"
-L["Effective tooltip information not available"] = "No hay disponible tooltip con información útil"
 L["You have %d talent |4point:points; left"] = "Tienes %d |4punto:puntos; de talento restantes"
 L["Are you sure that you want to learn \"%s (%d/%d)\" ?"] = "¿ Seguro que quieres aprender \"%s (%d/%d)\" ?"
 
-L["View the Current spec in the Talented frame."] = "Muestra la build actual en la ventana de Talented."
 L["Switch to this Spec"] = "Cambiar a esta build"
 L["View Pet Spec"] = "Mostrar la build de la mascota"
 
@@ -64,17 +60,13 @@ L["Sorry, I can't apply this template because it doesn't match your class!"] = "
 L["Nothing to do"] = "Nada que hacer"
 
 L["Inspection of %s"] = "Inspección de %s"
-L["Select %s"] = "Selecciona %s"
 L["Copy of %s"] = "Copia de %s"
 L["Target: %s"] = "Objetivo: %s"
 L["Imported"] = "Importado"
 
-L["Please wait while I set your talents..."] = "Por favor, espera mientras establezco tus talentos..."
 L["The given template is not a valid one!"] = "¡ La plantilla especificada no es válida !"
-L["Error while applying talents! Not enough talent points!"] = "¡ Error al aplicar talentos ! ¡ No hay suficientes puntos de talento !"
 L["Error while applying talents! some of the request talents were not set!"] = "¡ Error al aplicar talentos ! ¡ Alguno de los talentos solicitados no se han establecido !"
 L["Error! Talented window has been closed during template application. Please reapply later."] = "¡ Error ! La ventana de talentos se ha cerrado durante el establecimiento de una plantilla. Por favor, aplícala otra vez."
-L["Talent application has been cancelled. %d talent points remaining."] = "El establecimiento de talemtos ha sido cancelado. Quedan %d puntos de talento"
 L["Template applied successfully, %d talent points remaining."] = "Plantilla aplicada exitosamente. Quedan %d puntos de talento"
 L["\"%s\" does not appear to be a valid URL!"] = "¡ \"%s\" no parece ser una URL válida !"
 
@@ -82,13 +74,6 @@ L["Import template ..."] = "Importar plantilla..."
 L["Enter the complete URL of a template from Blizzard talent calculator or wowhead."] = "Introduce la URL completa de una plantilla del calculador de talentos de Blizzard o WoWHead."
 
 L["Export template"] = "Exportar plantilla"
-L["Blizzard Talent Calculator"] = "Calculador de talentos de Blizzard"
-L["Wowhead Talent Calculator"] = "Calculador de talentos de WoWHead"
-L["Wowdb Talent Calculator"] = "Calculador de talentos de WoWDB"
-L["MMO Champion Talent Calculator"] = "Calculador de talentos de MMO Champion"
-L["http://www.wowarmory.com/talent-calc.xml?%s=%s&tal=%s"] = "http://eu.wowarmory.com/talent-calc.xml?%s=%s&tal=%s"
-L["http://www.wowhead.com/talent#%s"] = "http://es.wowhead.com/talent#%s"
-L["http://www.wowhead.com/petcalc#%s"] = "http://es.wowhead.com/petcalc#%s"
 L["Send to ..."] = "Enviar a ..."
 L["Enter the name of the character you want to send the template to."] = "Introduce el nombre del personaje al que quieres enviar la plantilla."
 L["Do you want to add the template \"%s\" that %s sent you ?"] = "¿ Quieres añadir la plantilla \"%s\" que %s te ha enviado ?"
@@ -98,7 +83,6 @@ L["Talented has detected an incompatible change in the talent information that r
 L["WARNING: Talented has detected that its talent data is outdated. Talented will work fine for your class for this session but may have issue with other classes. You should update Talented if you can."] = "CUIDADO: Talented ha detectado que sus datos de talentos están obsoletos. Talented funcionará bien para tu clase durante esta sesión, pero puedes tener problemas con otras clases. Deberías actualizar Talented si puedes."
 L["View glyphs of alternate Spec"] = "Ver glifos de la build alternaitva"
 L[" (alt)"] = true
-L["The following templates are no longer valid and have been removed:"] = "Las siguientes plantillas ya no son válidas y han sido eliminadas:"
 
 L["Lock frame"] = "Bloquear ventana"
 L["Can not apply, unknown template \"%s\""] = "No es posible aplicar, plantilla desconocida: \"%s\""
@@ -114,3 +98,8 @@ L["Glyph frame options"] = "Opciones de la ventana de glifos"
 L["Display options"] = "Opciones de visualización"
 L["Add bottom offset"] = "Añadir espaciado inferior"
 L["Add some space below the talents to show the bottom information."] = "Añade algo de espacio bajo los talentos para mostrar la información inferior."
+
+L["Right-click to activate this spec"] = "Clic derecho para activar esta especialización"
+L["The following templates are damaged. They stay saved, but Talented can't show them:"] = "Las siguientes plantillas están dañadas. Siguen guardadas, pero Talented no puede mostrarlas:"
+L["The template '%s' had inconsistencies and has been fixed. Please check it before applying."] = "La plantilla '%s' tenía incoherencias y se ha corregido. Revísala antes de aplicarla."
+L["URL:"] = "URL:"

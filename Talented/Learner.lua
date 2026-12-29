@@ -6,7 +6,7 @@ local Talented = _G.Talented
 -- A learner is whoever has learned talents: a spec of the character, the pet or an
 -- inspected player. All questions about their talents, and all points that are
 -- spent, go through here; nobody else has to know how the game wants to be asked.
--- (Talented.lua only compares the talents themselves with the game, once.)
+-- (Trees.lua only compares the talents themselves with the game, once.)
 --
 
 do
