@@ -137,3 +137,4 @@ L["Add bottom offset"] = "Zeile unten einfügen"
 L["Add some space below the talents to show the bottom information."] = "Fügt unten eine Zeile ein, um die unteren Informationen besser anzuzeigen."
 
 L["Right-click to activate this spec"] = "Rechtsklick um diese Talentspezialisierung zu aktivieren."
+L["The following templates are damaged. They stay saved, but Talented can't show them:"] = "Die folgenden Vorlagen sind beschädigt. Sie bleiben gespeichert, aber Talented kann sie nicht anzeigen:"

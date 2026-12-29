@@ -192,3 +192,4 @@ L["Right-click to activate this spec"] = true
 --~ L["Request talent information for your whole group (party or raid)."] = true
 --~ L["Clone selected"] = true
 --~ L["Make a copy of the current template."] = true
+L["The following templates are damaged. They stay saved, but Talented can't show them:"] = true

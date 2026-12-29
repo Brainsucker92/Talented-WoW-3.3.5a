@@ -1,0 +1,60 @@
+# Talented
+
+A talent window for World of Warcraft 3.3.5a. It shows what your character has
+learned and lets you plan builds that you can learn later.
+
+> **Altered version.** This is a modified version of Jerry's Talented
+> v2.4.6c. What differs is listed in [CHANGES.md](Talented/CHANGES.md).
+
+## Features
+
+- **Templates:** plan builds for any class, including hunter pets, and keep them
+  under your own names.
+- **Apply:** learn all talents of a template at once.
+- **Targets:** show the ranks of a saved template next to your talents while you
+  level.
+- **Inspect:** look at another player's talents and save them as a template.
+- **Sharing:** send a template to another player who uses Talented.
+- **Glyphs:** the glyph window is included, no separate addon needed.
+- **Links:** import and export templates as talent calculator links.
+
+### Talent calculators
+
+Templates can be exported to:
+
+| Site | Pet talents |
+|---|---|
+| [EvoWoW](https://wotlk.evowow.com/?talent) | yes |
+| [WoTLKDB](https://www.wotlkdb.com/?talent) | yes |
+| [TrueWoW](https://truewow.org/talent-calculator) | exported as an EvoWoW link |
+| [Altervista](http://rpgworld.altervista.org/335/) | exported as an EvoWoW link |
+
+Links from these sites can be imported again.
+
+## Installation
+
+Copy the folder `Talented` to `Interface\AddOns` and restart the game. If you
+used the original before, remove `Talented_GlyphFrame` and `Talented_SpecTabs`:
+both are included now.
+
+## Usage
+
+Open your talents as usual to get the Talented window. `/talented` opens the
+options.
+
+## Development
+
+The tests run outside the game with Lua 5.1, from the `Talented` folder:
+
+```bash
+lua5.1 tests/run.lua
+```
+
+To run only some of them, name them: `lua5.1 tests/run.lua target`.
+
+[GLOSSARY.md](Talented/GLOSSARY.md) defines the terms used in the code.
+
+## Credits and license
+
+**Jerry** wrote the original Talented, published under the zlib/libpng license,
+see [LICENSE](LICENSE). The bundled libraries have their own terms.

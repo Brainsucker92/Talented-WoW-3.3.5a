@@ -200,3 +200,4 @@ L["Right-click to activate this spec"] = "Clic-droit pour activer cette spécial
 --~ L["Make a copy of the current template."] = "Crée une copie du template en cours."
 --~ L["Inspected Players"] = "Joueurs inspectés"
 --~ L["Talent trees of inspected players."] = "Arbres de talent des joueurs inspectés."
+L["Output URL in Chat"] = "Exporter l'URL dans le chat"

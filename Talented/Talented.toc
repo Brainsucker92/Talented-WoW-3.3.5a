@@ -1,9 +1,9 @@
 ## Interface: 30300
 ## Title: Talented
 ## Name: Talented
-## Notes: The Talent Template Editor
+## Notes: The Talent Template Editor (altered version, see CHANGES.md)
 ## Author: Jerry
-## Version: v2.4.6c-release
+## Version: v2.4.6c-mod
 ## OptionalDeps: Ace3
 ## SavedVariables: TalentedDB
 ## X-Category: Interface Enhancements
@@ -14,7 +14,7 @@
 ## X-LoadOn-Slash: /talented
 ## X-LoadOn-Event: INSPECT_TALENT_READY USE_GLYPH CONFIRM_TALENT_WIPE
 ## X-LoadOn-INSPECT_TALENT_READY: if IsAddOnLoaded"Talented" or not InspectFrame or not InspectFrame:IsShown() then return end AddonLoader:LoadAddOn"Talented" if Talented then Talented:INSPECT_TALENT_READY() end
-## X-LoadOn-USE_GLYPH: if IsAddOnLoaded"Talented" then return end AddonLoader:LoadAddOn"Talented" if Talented then Talented:GLYPHFRAME_OPEN() end
+## X-LoadOn-USE_GLYPH: if IsAddOnLoaded"Talented" then return end AddonLoader:LoadAddOn"Talented" if Talented then Talented:USE_GLYPH() end
 ## X-LoadOn-CONFIRM_TALENT_WIPE: if IsAddOnLoaded"Talented" then return end AddonLoader:LoadAddOn"Talented" if Talented then Talented:CONFIRM_TALENT_WIPE() end
 ## X-Curse-Packaged-Version: v2.4.6c-release
 ## X-Curse-Project-Name: Talented
@@ -37,37 +37,24 @@ Libs\AceComm-3.0\AceComm-3.0.xml
 Libs\AceSerializer-3.0\AceSerializer-3.0.xml
 #@end-no-lib-strip@
 
-locales.xml
-
-core.lua
-options.lua
+Locales\Locales.xml
+Talented.lua
 spelldata.lua
 tabdata.lua
-spell.lua
-check.lua
-encode.lua
-viewmode.lua
-view.lua
-editmode.lua
-learn.lua
-other.lua
-chat.lua
-tips.lua
-apply.lua
-inspectui.lua
-wowhead.lua
-wowdb.lua
-mmochamp.lua
-
-ui\pool.lua
-ui\base.lua
-ui\trees.lua
-ui\buttons.lua
-ui\branches.lua
-ui\arrows.lua
-ui\lines.lua
-ui\menu.lua
-
-pet.lua
-glyph.lua
-whpet.lua
+Trees.lua
+Template.lua
+SavedTemplates.lua
+Rules.lua
+Learner.lua
+LearnedTemplates.lua
+Targets.lua
+Allowed.lua
+Apply.lua
+Display.lua
+View.lua
+Options.lua
+Links.lua
+Menus.lua
+Window.lua
+Ui.lua
+Glyphs.lua
