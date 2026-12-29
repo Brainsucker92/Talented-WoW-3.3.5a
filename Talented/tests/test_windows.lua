@@ -222,3 +222,20 @@ check.test("a view shows talents in any window, with or without something around
 	check.eq(asked, {1, "Level 10"})
 	check.eq(game.env.TalentedFrame, nil)
 end)
+
+check.test("the question before unlearning opens the window with the active spec, and has the cost if it is known", function()
+	for _, cost in ipairs{100, false} do
+		local game = wow.new{free = {5, 5}, active = 2}
+		local shown
+		game.env.StaticPopupDialogs.CONFIRM_TALENT_WIPE = {}
+		game.env.MoneyFrame_Update = function(_, money) shown = money end
+		local show = game.env.StaticPopup_Show
+		game.env.StaticPopup_Show = function(which)
+			local dialog = show(which)
+			dialog._name = "StaticPopup1"
+			return dialog
+		end
+		game:fire("CONFIRM_TALENT_WIPE", cost or nil)
+		check.eq({shown or false, game.env.TalentedFrame:IsShown(), game:heading()}, {cost, true, "Secondary"})
+	end
+end)
