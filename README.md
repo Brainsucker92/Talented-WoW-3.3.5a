@@ -54,6 +54,17 @@ To run only some of them, name them: `lua5.1 tests/run.lua target`.
 
 [GLOSSARY.md](Talented/GLOSSARY.md) defines the terms used in the code.
 
+## Donations
+
+Talented is free and stays free. If you want to support my changes to it, you
+can send Bitcoin to:
+
+```
+bc1qhss0wts2kw7uwzx3g9ggtveqz70urga2s30lt7
+```
+
+Donations are voluntary and unlock nothing. The original addon is Jerry's work.
+
 ## Credits and license
 
 **Jerry** wrote the original Talented, published under the zlib/libpng license,
