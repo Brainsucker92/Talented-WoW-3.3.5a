@@ -74,7 +74,7 @@ end)
 check.test("the tab of the pet never shows the talents of the character", function()
 	local game = hunter()
 	game:openTalents()
-	local tab = game.talented.tabs.petspec1
+	local tab = game.env.TalentedFrame.tabs.petspec1
 	local function trees()
 		tab._scripts.OnEnter(tab)
 		local names = {}

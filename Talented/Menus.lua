@@ -53,13 +53,7 @@ do
 	end
 
 	local function open(_, template)
-		if IsShiftKeyDown() then
-			local frame = Talented:MakeAlternateView()
-			frame.view:SetTemplate(template)
-			frame:Show()
-		else
-			Talented:OpenTemplate(template)
-		end
+		Talented:OpenTemplate(template, IsShiftKeyDown())
 		Menus.Close()
 	end
 
@@ -69,7 +63,7 @@ do
 			colorCode = color,
 			func = open,
 			arg1 = template,
-			checked = template == Talented:GetShownTemplate()
+			checked = template == Talented.MainWindow:GetTemplate()
 		}
 	end
 
@@ -88,7 +82,7 @@ do
 			menu[3] = {
 				text = L["View Pet Spec"],
 				disabled = not pet,
-				checked = pet ~= nil and pet == Talented:GetShownTemplate(),
+				checked = pet ~= nil and pet == Talented.MainWindow:GetTemplate(),
 				func = open,
 				arg1 = pet
 			}
@@ -184,7 +178,7 @@ do
 
 	-- everything that can be done with the shown template, and what brings a new one
 	function Menus.Actions()
-		local template = Talented:GetShownTemplate()
+		local template = Talented.MainWindow:GetTemplate()
 		local allowed, Targets = Talented:GetAllowed(template), Talented.Targets
 
 		local classes = {}

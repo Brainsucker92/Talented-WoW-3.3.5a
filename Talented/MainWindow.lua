@@ -1,20 +1,40 @@
 local Talented = _G.Talented
 local L = LibStub("AceLocale-3.0"):GetLocale("Talented")
 
--- globals
-local CreateFrame = CreateFrame
-local GREEN_FONT_COLOR = GREEN_FONT_COLOR
-local max = math.max
-local GameTooltip = GameTooltip
-
 -------------------------------------------------------------------------------
--- ui\base.lua
+-- MainWindow.lua
+--
+-- The main window: the talents of a template with everything around them, that is
+-- the buttons, the name, the points, the check box and the tabs. It shows one
+-- template in one mode ("edit" or "view"), can be locked, and is built when it is
+-- needed for the first time. Its parts are nobody else's business. What they show
+-- is decided in Display.lua, the talents themselves are painted in View.lua.
 --
 
 do
-	local PlaySound, Menus, Window = PlaySound, Talented.Menus, Talented.Window
+	local CreateFrame, PlaySound = CreateFrame, PlaySound
+	local GREEN_FONT_COLOR = GREEN_FONT_COLOR
+	local ipairs, max = ipairs, math.max
+	local Menus, Window = Talented.Menus, Talented.Window
 
-	Talented.uielements = {}
+	local MainWindow = {}
+	Talented.MainWindow = MainWindow
+
+	local ROW = 24 -- the height of a line of controls
+
+	local view -- nothing before the window was built
+	local locked = false
+	local glyphs_shown = false
+	local lockable = {} -- the buttons that can't be used while the window is locked
+
+	-- nothing can be changed in a locked window
+	local function set_mode(mode)
+		if view then
+			view:SetMode(locked and "view" or mode)
+		end
+	end
+
+	-- Buttons ------------------------------------------------------------------
 
 	-- All this exists so that a UIPanelButtonTemplate2 like button correctly works
 	-- with :SetButtonState(). This is because the state is only updated after
@@ -81,45 +101,47 @@ do
 		button:SetNormalFontObject(GameFontNormal)
 		button:SetHighlightFontObject(GameFontHighlight)
 		button:SetDisabledFontObject(GameFontDisable)
-	
+
 		local texture = button:CreateTexture()
 		texture:SetTexCoord(0, 0.09375, 0, 0.6875)
 		texture:SetPoint"LEFT"
 		texture:SetSize(12, 22)
 		button.left = texture
-	
+
 		texture = button:CreateTexture()
 		texture:SetTexCoord(0.53125, 0.625, 0, 0.6875)
 		texture:SetPoint"RIGHT"
 		texture:SetSize(12, 22)
 		button.right = texture
-	
+
 		texture = button:CreateTexture()
 		texture:SetTexCoord(0.09375, 0.53125, 0, 0.6875)
 		texture:SetPoint("LEFT", button.left, "RIGHT")
 		texture:SetPoint("RIGHT", button.right, "LEFT")
 		texture:SetHeight(22)
 		button.middle = texture
-	
+
 		texture = button:CreateTexture()
 		texture:SetTexture"Interface\\Buttons\\UI-Panel-Button-Highlight"
 		texture:SetBlendMode"ADD"
 		texture:SetTexCoord(0, 0.625, 0, 0.6875)
 		texture:SetAllPoints(button)
 		button:SetHighlightTexture(texture)
-	
+
 		button:SetScript("OnMouseDown", Button_OnMouseDown)
 		button:SetScript("OnMouseUp", Button_OnMouseUp)
 		button:SetScript("OnShow", Button_SetState)
 		button.Enable = Button_Enable
 		button.Disable = Button_Disable
 		button.SetButtonState = Button_SetButtonState
-	
-		table.insert(Talented.uielements, button)
+
+		lockable[#lockable + 1] = button
 		return button
 	end
 
-	local function CreateBaseButtons(parent)
+	-- Controls -----------------------------------------------------------------
+
+	local function build_controls(parent)
 		local b = MakeButton(parent)
 		b:SetText(L["Actions"])
 		b:SetSize(max(110, b:GetTextWidth() + 22), 22)
@@ -147,9 +169,9 @@ do
 		e:SetSize(200, 13)
 		e:SetAutoFocus(false)
 		e:SetScript("OnEscapePressed", function(self) self:ClearFocus() end)
-		e:SetScript("OnEditFocusLost", function(self) self:SetText(Talented:GetShownTemplate().name) end)
+		e:SetScript("OnEditFocusLost", function(self) self:SetText(view.template.name) end)
 		e:SetScript("OnEnterPressed", function(self)
-			Talented:UpdateTemplateName(Talented:GetShownTemplate(), self:GetText())
+			Talented:UpdateTemplateName(view.template, self:GetText())
 			Talented:UpdateViews()
 			self:ClearFocus()
 		end)
@@ -176,7 +198,7 @@ do
 
 		local cb = Window.NewCheckBox(parent)
 		parent.checkbox = cb
-		cb:SetScript("OnClick", function() Talented:SetMode(parent.view.mode == "edit" and "view" or "edit") end)
+		cb:SetScript("OnClick", function() set_mode(view.mode == "edit" and "view" or "edit") end)
 		Window.AddTooltip(cb)
 		cb:SetPoint("BOTTOMLEFT", parent, "BOTTOMLEFT", 14, 8)
 
@@ -197,60 +219,92 @@ do
 		b:SetPoint("BOTTOM", 0, 6)
 		b:SetFrameLevel(parent:GetFrameLevel() + 2)
 		parent.bactivate = b
+
+		parent.tabs = Talented.SpecTabs.New(parent)
+		lockable[#lockable + 1] = parent.close
 	end
 
-	local function BaseFrame_SetTabSize(self, tabs)
-		tabs = tabs or 3
+	-- For the view: what it does not know about the window around its talents.
+	local Controls = {}
+
+	-- Puts everything where it belongs with that many trees. Returns the space that
+	-- is needed above and below the talents.
+	function Controls.Arrange(self, trees)
 		local bglyphs, editname, targetname, points = self.bglyphs, self.editname, self.targetname, self.points
 		bglyphs:ClearAllPoints()
 		editname:ClearAllPoints()
 		targetname:ClearAllPoints()
 		points:ClearAllPoints()
-		if tabs == 1 then
+		if trees == 1 then
 			bglyphs:SetPoint("TOPLEFT", self.bactions, "BOTTOMLEFT", 0, -5)
 			editname:SetPoint("TOPLEFT", bglyphs, "BOTTOMLEFT", 0, -4)
 			targetname:SetPoint("TOPLEFT", bglyphs, "BOTTOMLEFT", 0, -5)
 			points:SetPoint("TOPRIGHT", self, "TOPRIGHT", -8, -56)
-		elseif tabs == 2 then
+		elseif trees == 2 then
 			bglyphs:SetPoint("LEFT", self.bmode, "RIGHT", 14, 0)
 			editname:SetPoint("TOPLEFT", bglyphs, "BOTTOMLEFT", 0, -4)
 			targetname:SetPoint("TOPLEFT", bglyphs, "BOTTOMLEFT", 0, -5)
 			points:SetPoint("TOPRIGHT", self, "TOPRIGHT", -8, -31)
-		elseif tabs == 3 then
+		elseif trees == 3 then
 			bglyphs:SetPoint("LEFT", self.bmode, "RIGHT", 14, 0)
 			editname:SetPoint("LEFT", bglyphs, "RIGHT", 14, 1)
 			targetname:SetPoint("LEFT", bglyphs, "RIGHT", 14, 0)
 			points:SetPoint("TOPRIGHT", self, "TOPRIGHT", -40, -6)
 		end
+		return (4 - trees) * ROW, Talented.db.profile.add_bottom_offset and ROW or 0
 	end
 
-	-- a window for the talents of a template
-	local function new_talent_window(self, name)
-		local frame = Window.New(name)
-		frame:SetSize(50, 50)
-		frame:SetBackdrop({
-			bgFile = "Interface\\TutorialFrame\\TutorialFrameBackground",
-			edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border",
-			tile = true,
-			edgeSize = 16,
-			tileSize = 32,
-			insets = {left = 5, right = 5, top = 5, bottom = 5}
-		})
-		frame.view = self.View.New(frame)
-		return frame
-	end
+	-- see Talented:GetDisplay
+	function Controls.Paint(self, template, display)
+		local show = Window.SetShown
+		local color = Talented.View.COLORS[display.points_color]
+		self.points:SetText(display.points)
+		self.points:SetTextColor(color.r, color.g, color.b)
 
-	-- the main window, a new one the first time
-	function Talented:CreateBaseFrame()
-		if self.base then
-			return self.base
+		show(self.pointsleft, display.left)
+		if display.left then
+			self.pointsleft.text:SetFormattedText(L["You have %d talent |4point:points; left"], display.left)
 		end
-		local frame = new_talent_window(self, "TalentedFrame")
-		self.base = frame
-		table.insert(self.uielements, frame.close)
-		CreateBaseButtons(frame)
-		frame.SetTabSize = BaseFrame_SetTabSize
 
+		local editname = self.editname
+		show(editname, display.name)
+		-- leaves a name alone that is just being typed
+		if display.name and not (editname:HasFocus() and editname.template == template) then
+			editname:SetText(display.name)
+			editname.template = template
+		end
+		show(self.targetname, display.heading)
+		self.targetname:SetText(display.heading or "")
+
+		local checkbox = self.checkbox
+		show(checkbox, display.checkbox)
+		if display.checkbox then
+			checkbox.label:SetText(display.checkbox.label)
+			checkbox.tooltip = display.checkbox.tooltip
+		end
+		checkbox:SetChecked(display.editing)
+
+		show(self.bactivate, display.activate)
+		self.bactivate.talentGroup = display.activate
+
+		self.tabs:Update()
+	end
+
+	-- Window -------------------------------------------------------------------
+
+	local function mark_glyphs()
+		if glyphs_shown then
+			view.frame.bglyphs:SetButtonState("PUSHED", 1)
+		else
+			view.frame.bglyphs:SetButtonState("NORMAL")
+		end
+	end
+
+	local function build()
+		view = Talented.View.New("TalentedFrame", Controls)
+		local frame = view.frame
+		build_controls(frame)
+		mark_glyphs()
 		frame:SetScript("OnShow", function()
 			Talented:RegisterEvent("MODIFIER_STATE_CHANGED")
 			SetButtonPulse(TalentMicroButton, 0, 1)
@@ -264,218 +318,96 @@ do
 			Talented:UpdateMicroButtons()
 			Talented:UnregisterEvent("MODIFIER_STATE_CHANGED")
 		end)
-		self:CreateTabs(frame)
-		return frame
 	end
 
-	-- the second window, a new one the first time
-	function Talented:MakeAlternateView()
-		if not self.altView then
-			self.altView = new_talent_window(self, "TalentedAltFrame")
-			self.altView:SetFrameLevel(self:CreateBaseFrame():GetFrameLevel() + 5)
+	function MainWindow:IsShown()
+		return view ~= nil and view.frame:IsShown()
+	end
+
+	-- the template it shows, nothing before it was opened
+	function MainWindow:GetTemplate()
+		return view and view.template
+	end
+
+	-- Shows the template, without one that of the active spec. The window stays open
+	-- or closed as it is.
+	function MainWindow:SetTemplate(template)
+		if not view then
+			build()
 		end
-		return self.altView
+		template = template or Talented.Learned:ActiveSpec()
+		if template ~= view.template then
+			view:SetTemplate(template)
+		end
+		self:ResetMode()
 	end
 
-	function Talented:EnableUI(enable)
-		if enable then
-			for _, element in ipairs(self.uielements) do
-				element:Enable()
-			end
+	-- back to what the option "Always edit" says
+	function MainWindow:ResetMode()
+		set_mode(Talented.db.profile.always_edit and "edit" or "view")
+	end
+
+	-- Opens it with the newest talents, and with the template if there is one,
+	-- otherwise as it was. Returns the frame; nothing happens as long as the client
+	-- does not know the talents.
+	function MainWindow:Open(template)
+		Talented.Learned:ReadSpecs()
+		if not Talented.Learned:ActiveSpec() then return end
+		if template or not self:GetTemplate() then
+			self:SetTemplate(template)
+		end
+		Talented:UpdateViews()
+		if not view.frame:IsVisible() then
+			ShowUIPanel(view.frame)
+		end
+		return view.frame
+	end
+
+	function MainWindow:Toggle()
+		if view and view.frame:IsVisible() then
+			HideUIPanel(view.frame)
 		else
-			for _, element in ipairs(self.uielements) do
-				element:Disable()
-			end
-		end
-	end
-end
-
--------------------------------------------------------------------------------
--- ui\spectabs.lua
---
-
-do
-	local specs = {
-		["spec1"] = {
-			talentGroup = 1,
-			tooltip = TALENT_SPEC_PRIMARY,
-			trees = {}
-		},
-		["spec2"] = {
-			talentGroup = 2,
-			tooltip = TALENT_SPEC_SECONDARY,
-			trees = {}
-		},
-		["petspec1"] = {
-			pet = true,
-			tooltip = TALENT_SPEC_PET_PRIMARY,
-			trees = {}
-		}
-	}
-
-	local function UpdateSpecInfo(info)
-		local Learner = Talented.Learner
-		local learner
-		if info.pet then
-			learner = Learner.OfPet()
-		else
-			learner = Learner.OfSpec(info.talentGroup)
-		end
-		local trees, points = learner and learner:GetTrees() or {}, {}
-		if #trees == 0 then return end -- they may come later
-		for tab, tree in ipairs(trees) do
-			points[tab] = tree.points
-		end
-		info.trees, info.primary = trees, Talented.Rules.MainTree(points)
-		return info
-	end
-
-	local function TabFrame_OnEnter(self)
-		local info = specs[self.type]
-		GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
-		GameTooltip:AddLine(info.tooltip)
-		for index, tree in ipairs(info.trees) do
-			local color = info.primary == index and GREEN_FONT_COLOR or HIGHLIGHT_FONT_COLOR
-			GameTooltip:AddDoubleLine(tree.name, tree.points, HIGHLIGHT_FONT_COLOR.r, HIGHLIGHT_FONT_COLOR.g, HIGHLIGHT_FONT_COLOR.b, color.r, color.g, color.b, 1)
-		end
-		if self:MayActivate() then
-			GameTooltip:AddLine(L["Right-click to activate this spec"], GREEN_FONT_COLOR.r, GREEN_FONT_COLOR.g, GREEN_FONT_COLOR.b, 1)
-		end
-		GameTooltip:Show()
-	end
-
-	local function TabFrame_OnLeave(self)
-		GameTooltip:Hide()
-	end
-
-	local function GetTabTemplate(tab)
-		local info = specs[tab.type]
-		if info.pet then
-			return Talented.Learned:Pet()
-		end
-		return Talented.Learned:Spec(info.talentGroup)
-	end
-
-	-- the tab of the template in the window is the lit one
-	local function Tabs_UpdateCheck(self)
-		local shown = Talented:GetShownTemplate()
-		for _, tab in ipairs{self.spec1, self.spec2, self.petspec1} do
-			tab:SetChecked(shown ~= nil and shown == GetTabTemplate(tab))
+			self:Open()
 		end
 	end
 
-	local function TabFrame_MayActivate(self)
-		local template = GetTabTemplate(self)
-		return template and Talented:GetAllowed(template).activate
-	end
-
-	local function TabFrame_OnClick(self, button)
-		local template = GetTabTemplate(self)
-		if button == "RightButton" then
-			if self:MayActivate() and not InCombatLockdown() then
-				SetActiveTalentGroup(template.talentGroup)
-			end
-		elseif template then
-			Talented:OpenTemplate(template)
+	-- while the server has not answered
+	function MainWindow:Lock()
+		locked = true
+		for _, button in ipairs(lockable) do
+			button:Disable()
 		end
-		Tabs_UpdateCheck(Talented.tabs) -- the click has changed the mark
+		set_mode("view")
 	end
 
-	local function TabFrame_Update(self)
-		local info = UpdateSpecInfo(specs[self.type])
-		if info then
-			self.texture:SetTexture(info.trees[info.primary or 1].icon)
+	function MainWindow:Unlock()
+		locked = false
+		for _, button in ipairs(lockable) do
+			button:Enable()
 		end
+		self:ResetMode()
 	end
 
-	local function MakeTab(parent, type)
-		local tab = CreateFrame("CheckButton", nil, parent)
-		tab:SetSize(32, 32)
-		local t = tab:CreateTexture(nil, "BACKGROUND")
-		t:SetTexture "Interface\\SpellBook\\SpellBook-SkillLineTab"
-		t:SetSize(64, 64)
-		t:SetPoint("TOPLEFT", -3, 11)
-
-		t = tab:CreateTexture()
-		t:SetTexture "Interface\\Buttons\\ButtonHilight-Square"
-		t:SetBlendMode "ADD"
-		t:SetAllPoints()
-		tab:SetHighlightTexture(t)
-		t = tab:CreateTexture()
-		t:SetTexture "Interface\\Buttons\\CheckButtonHilight"
-		t:SetBlendMode "ADD"
-		t:SetAllPoints()
-		tab:SetCheckedTexture(t)
-		t = tab:CreateTexture()
-		t:SetAllPoints()
-		tab:SetNormalTexture(t)
-		tab.texture = t
-
-		tab.type = type
-		tab.Update = TabFrame_Update
-		tab.MayActivate = TabFrame_MayActivate
-
-		tab:SetScript("OnEnter", TabFrame_OnEnter)
-		tab:SetScript("OnLeave", TabFrame_OnLeave)
-
-		tab:RegisterForClicks("LeftButtonUp", "RightButtonUp")
-		tab:SetScript("OnClick", TabFrame_OnClick)
-
-		return tab
-	end
-
-	local function Tabs_Update(self)
-		local anchor = self.spec1
-		anchor:SetPoint "TOPLEFT"
-		anchor:Update()
-
-		if GetNumTalentGroups() > 1 then
-			local spec2 = self.spec2
-			spec2:Show()
-			spec2:SetPoint("TOP", anchor, "BOTTOM", 0, -20)
-			spec2:Update()
-			anchor = spec2
-		else
-			self.spec2:Hide()
-		end
-		if UnitExists "pet" and Talented.Learned:Pet() then
-			local petspec1 = self.petspec1
-			petspec1:Show()
-			petspec1:Update()
-			petspec1:SetPoint("TOP", anchor, "BOTTOM", 0, -20)
-		else
-			self.petspec1:Hide()
+	-- whether the glyph window is open, which the button for it shows
+	function MainWindow:MarkGlyphs(shown)
+		glyphs_shown = shown
+		if view then
+			mark_glyphs()
 		end
 	end
 
-	local function Tabs_OnEvent(self, event, ...)
-		if event ~= "UNIT_PET" or (...) == "player" then
-			Tabs_Update(self)
+	local second
+
+	-- a template in a second window in front of this one, only to look at
+	function MainWindow:OpenBeside(template)
+		if not view then
+			build()
 		end
-	end
-
-	function Talented:CreateTabs(parent)
-		local f = CreateFrame("Frame", nil, parent)
-
-		f.spec1 = MakeTab(f, "spec1")
-		f.spec2 = MakeTab(f, "spec2")
-		f.petspec1 = MakeTab(f, "petspec1")
-
-		f:SetPoint("TOPLEFT", parent, "TOPRIGHT", -2, -40)
-		f:SetSize(32, 150)
-
-		f:SetScript("OnEvent", Tabs_OnEvent)
-
-		f:RegisterEvent("UNIT_PET")
-		f:RegisterEvent("PLAYER_LEVEL_UP")
-		f:RegisterEvent("PLAYER_TALENT_UPDATE")
-		f:RegisterEvent("PET_TALENT_UPDATE")
-		f:RegisterEvent("ACTIVE_TALENT_GROUP_CHANGED")
-
-		f.Update = Tabs_Update
-		f.UpdateCheck = Tabs_UpdateCheck
-		self.tabs = f
-		f:Update()
-		f:UpdateCheck()
+		if not second then
+			second = Talented.View.New("TalentedAltFrame")
+			second.frame:SetFrameLevel(view.frame:GetFrameLevel() + 5)
+		end
+		second:SetTemplate(template)
+		second.frame:Show()
 	end
 end

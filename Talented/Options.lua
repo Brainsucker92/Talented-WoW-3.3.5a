@@ -163,7 +163,7 @@ Talented.options = {
 					Talented:Print(L['Can not apply, unknown template "%s"'], name)
 					return
 				end
-				Talented:SetTemplate(template)
+				Talented.MainWindow:SetTemplate(template)
 				Talented:ApplyTemplate(template)
 			end
 		}

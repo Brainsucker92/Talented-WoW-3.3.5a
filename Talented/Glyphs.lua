@@ -342,19 +342,13 @@ do
 	local function GlyphFrame_OnShow(self)
 		PlaySound"igSpellBookOpen"
 		self:StartAnimations()
-		local b = Talented.base
-		if b and b.bglyphs then
-			b.bglyphs:SetButtonState("PUSHED", 1)
-		end
+		Talented.MainWindow:MarkGlyphs(true)
 		SetPortraitTexture(self.portrait, "player")
 	end
 
 	local function GlyphFrame_OnHide(self)
 		self:StopAnimations()
-		local b = Talented.base
-		if b and b.bglyphs then
-			b.bglyphs:SetButtonState"NORMAL"
-		end
+		Talented.MainWindow:MarkGlyphs(false)
 	end
 
 	local function GlyphFrame_OnUpdate(self)

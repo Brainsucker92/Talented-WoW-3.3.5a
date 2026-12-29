@@ -196,11 +196,11 @@ end)
 check.test("only a pet with talents has a tab, and only while it is there", function()
 	local game = wow.new{class = "WARLOCK", pet = {name = "Imp"}}
 	game:openTalents()
-	check.eq(game.talented.tabs.petspec1:IsShown(), false)
+	check.eq(game.env.TalentedFrame.tabs.petspec1:IsShown(), false)
 
 	game = wow.new{class = "HUNTER"}
 	game:openTalents()
-	local tab = game.talented.tabs.petspec1
+	local tab = game.env.TalentedFrame.tabs.petspec1
 	check.eq(tab:IsShown(), false)
 	game:callPet{class = "Cunning", free = 16}
 	check.eq(tab:IsShown(), true)
@@ -214,7 +214,7 @@ end)
 check.test("the tab of the shown spec is the lit one, also after another was activated", function()
 	local game = wow.new{free = {5, 5}}
 	game:openTalents()
-	local tabs = game.talented.tabs
+	local tabs = game.env.TalentedFrame.tabs
 	local function lit() return {tabs.spec1:GetChecked() == 1, tabs.spec2:GetChecked() == 1} end
 	check.eq(lit(), {true, false})
 	game:press(tabs.spec2, "RightButton")
@@ -233,7 +233,7 @@ check.test("a tab offers to activate its spec only if that is not active yet", f
 		local lines = game.env.GameTooltip._lines
 		return lines[#lines] == "Right-click to activate this spec"
 	end
-	local tabs = game.talented.tabs
+	local tabs = game.env.TalentedFrame.tabs
 	check.eq({offers(tabs.spec1), offers(tabs.spec2)}, {false, true})
 	game:press(tabs.spec2)
 	check.eq({offers(tabs.spec1), offers(tabs.spec2)}, {false, true})

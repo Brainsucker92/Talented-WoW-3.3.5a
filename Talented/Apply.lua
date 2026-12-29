@@ -50,13 +50,8 @@ do
 
 	local function finish(message)
 		run = nil
-		Talented:EnableUI(true)
-		Talented:ResetMode()
+		Talented.MainWindow:Unlock()
 		Talented:Print(message)
-	end
-
-	function Talented:IsApplying()
-		return run ~= nil
 	end
 
 	function Talented:ApplyTemplate(template)
@@ -69,8 +64,7 @@ do
 		end
 
 		run = {ranks = self.Template.Copy(template), learner = learner, name = template.name}
-		self:EnableUI(false)
-		self:SetMode("view")
+		self.MainWindow:Lock()
 		if not learner:LearnAll(run.ranks) then
 			finish(FAILED)
 		end

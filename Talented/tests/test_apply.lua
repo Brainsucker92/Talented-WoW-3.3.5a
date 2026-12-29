@@ -138,7 +138,7 @@ end)
 
 check.test("the run is judged by the template it began with, whatever is shown meanwhile", function()
 	local game = started{free = {10, 10}}
-	game:press(game.talented.tabs.spec2)
+	game:press(game.env.TalentedFrame.tabs.spec2)
 	check.eq(game:heading(), "Secondary")
 	game:answer()
 	check.eq(last(game):match("Template applied.*"), "Template applied successfully, 8 talent points remaining.")

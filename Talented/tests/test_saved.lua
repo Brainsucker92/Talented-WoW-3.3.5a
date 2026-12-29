@@ -108,7 +108,7 @@ check.test("an inspected build is kept by giving it a name, and the next inspect
 	game:choose("Templates", "Inspected Characters", "Bob - 1")
 	game:rename("Bob's fire")
 	check.eq(game:templates(), {"Bob's fire"})
-	check.eq(game.talented:GetShownTemplate(), game:template("Bob's fire"))
+	check.eq(game.talented.MainWindow:GetTemplate(), game:template("Bob's fire"))
 
 	bob.ranks = game:empty("MAGE")
 	bob.ranks[2][1] = 1

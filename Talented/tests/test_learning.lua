@@ -32,7 +32,7 @@ end)
 check.test("nothing is learned after a change of spec while the old one is still shown", function()
 	for _, ask in ipairs{true, false} do
 		local game = editing{free = {5, 5}, profile = {confirmlearn = ask}}
-		local tabs = game.talented.tabs
+		local tabs = game.env.TalentedFrame.tabs
 		game:press(tabs.spec2, "RightButton")
 		check.eq(game.active, 2)
 		game:click(1, 1)

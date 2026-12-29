@@ -126,9 +126,9 @@ check.test("after a change to a pet with a shorter tree its talents can be sent 
 	check.eq(game:shown(1), 20)
 	game:callPet{class = "Tenacity", name = "Bear", free = 16}
 	check.eq(game:shown(1), 0)
-	check.eq(game.talented.Rules.Check(game.talented:GetShownTemplate()).total, 0)
+	check.eq(game.talented.Rules.Check(game.talented.MainWindow:GetTemplate()).total, 0)
 	local text
-	wow.limit(function() text = game.talented.Template.ToText(game.talented:GetShownTemplate()) end)
+	wow.limit(function() text = game.talented.Template.ToText(game.talented.MainWindow:GetTemplate()) end)
 	check.eq(game.talented.Template.FromText(text).class, "Tenacity")
 end)
 

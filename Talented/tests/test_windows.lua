@@ -180,3 +180,45 @@ check.test("a profile from the time when only the main window had a place keeps 
 	local point = place(game.env.TalentedFrame)
 	check.eq({point[1], point[3], point[4], point[5]}, {"TOP", "TOP", 3, 4})
 end)
+
+check.test("a template that breaks the rules is repaired in whichever window it is opened", function()
+	for _, choose in ipairs{"choose", "chooseShift"} do
+		local game = wow.new()
+		local broken = game.talented.Template.New("WARRIOR")
+		broken[1][1], broken[1][4] = 1, 1
+		game = wow.new{saved = {global = {templates = {Odd = game.talented.Template.ToText(broken)}}}}
+		game:openTalents()
+		game[choose](game, "Templates", "WARRIOR", "Odd")
+		check.eq(game:view(choose == "chooseShift"):GetUIElement(1).name:GetText(), "Arms (1)")
+		check.eq(game.chat[#game.chat]:find("'Odd' had inconsistencies", 1, true) ~= nil, true)
+	end
+end)
+
+check.test("the button for the glyphs is pressed as long as their window is open", function()
+	local game = wow.new()
+	game.talented:ToggleGlyphFrame()
+	game:openTalents()
+	local button = game.env.TalentedFrame.bglyphs
+	check.eq(button.locked_state, "PUSHED")
+	game:press(button)
+	check.eq({button.locked_state or false, game.env.TalentedGlyphs:IsShown()}, {false, false})
+	game:press(button)
+	check.eq(button.locked_state, "PUSHED")
+end)
+
+check.test("a view shows talents in any window, with or without something around them", function()
+	local game = wow.new{class = "HUNTER", free = {5}}
+	local asked = {}
+	local controls = {
+		Arrange = function(_, trees) asked[#asked + 1] = trees return 10, 20 end,
+		Paint = function(_, template, display) asked[#asked + 1] = display.points end
+	}
+	local View, Template = game.talented.View, game.talented.Template
+	local bare, full = View.New("Bare"), View.New("Full", controls)
+	for _, view in ipairs{bare, full} do
+		view:SetTemplate(Template.New("Cunning"))
+		check.eq(view:GetUIElement(1).name:GetText(), "Cunning (0)")
+	end
+	check.eq(asked, {1, "Level 10"})
+	check.eq(game.env.TalentedFrame, nil)
+end)

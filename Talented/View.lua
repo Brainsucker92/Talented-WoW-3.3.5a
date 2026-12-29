@@ -4,10 +4,11 @@ local L = LibStub("AceLocale-3.0"):GetLocale("Talented")
 -------------------------------------------------------------------------------
 -- View.lua
 --
--- The talents of a template in a window. Each view knows its template and its mode
--- ("edit" or "view"), nobody else keeps them. What is shown is decided in
--- Display.lua; here the parts are built, laid out and painted, and nobody else
--- touches them.
+-- A window with the talents of a template. Each view knows its template and its
+-- mode ("edit" or "view"), nobody else keeps them. What is shown is decided in
+-- Display.lua; here the talents, their trees and lines are built, laid out and
+-- painted, and nobody else touches them. What else stands in the main window is up
+-- to MainWindow.lua.
 --
 
 do
@@ -174,7 +175,6 @@ do
 	-- Layout -------------------------------------------------------------------
 
 	local LAYOUT_BASE_X = 4
-	local LAYOUT_BASE_Y = 24
 
 	local LAYOUT_OFFSET_X, LAYOUT_OFFSET_Y, LAYOUT_DELTA_X, LAYOUT_DELTA_Y
 	local LAYOUT_SIZE_X
@@ -251,21 +251,32 @@ do
 		blue = {r = 0.3, g = 0.9, b = 1}
 	}
 
-	local function show(frame, shown)
-		if shown then
-			frame:Show()
-		else
-			frame:Hide()
-		end
-	end
+	local show = Talented.Window.SetShown
 
-	local View = {}
+	local View = {COLORS = COLORS}
 	View.__index = View
 	Talented.View = View
 	local views = {}
 
-	function View.New(frame)
-		local view = setmetatable({frame = frame, elements = {}, parts = {}}, View)
+	-- A new window, still hidden, with place for the talents of a template; the
+	-- profile knows it by its name. controls are what else stands in it, nothing for a
+	-- window that has only talents:
+	--   Arrange(frame, trees)             puts them where they belong with that many
+	--                                     trees, returns the space above and below
+	--   Paint(frame, template, display)   see Talented:GetDisplay
+	function View.New(name, controls)
+		local frame = Talented.Window.New(name)
+		frame:SetSize(50, 50)
+		frame:SetBackdrop({
+			bgFile = "Interface\\TutorialFrame\\TutorialFrameBackground",
+			edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border",
+			tile = true,
+			edgeSize = 16,
+			tileSize = 32,
+			insets = {left = 5, right = 5, top = 5, bottom = 5}
+		})
+		local view = setmetatable({frame = frame, controls = controls, elements = {}, parts = {}}, View)
+		frame.view = view
 		views[#views + 1] = view
 		return view
 	end
@@ -285,13 +296,9 @@ do
 		local talents = Trees.Of(class)
 		RecalcLayout(Talented.db.profile.offset)
 		local top_offset, bottom_offset = LAYOUT_BASE_X, LAYOUT_BASE_X
-		if self.frame.SetTabSize then
-			local n = #talents
-			self.frame:SetTabSize(n)
-			top_offset = top_offset + (4 - n) * LAYOUT_BASE_Y
-			if Talented.db.profile.add_bottom_offset then
-				bottom_offset = bottom_offset + LAYOUT_BASE_Y
-			end
+		if self.controls then
+			local above, below = self.controls.Arrange(self.frame, #talents)
+			top_offset, bottom_offset = top_offset + above, bottom_offset + below
 		end
 		local first_tree = talents[1]
 		local size_y = first_tree[#first_tree].row * LAYOUT_OFFSET_Y + LAYOUT_DELTA_Y
@@ -356,8 +363,8 @@ do
 			end
 		end
 
-		-- only the main window has a place for the name of the target
-		if talent.target and self.frame.targetname then
+		-- without controls nothing would tell what the number means
+		if talent.target and self.controls then
 			button.target = button.target or make_rank(button, "TOPRIGHT")
 			local target, target_color = button.target, COLORS[talent.target_color]
 			target:Show()
@@ -368,39 +375,6 @@ do
 			button.target:Hide()
 			button.target.texture:Hide()
 		end
-	end
-
-	-- all around the talents, only the main window has that
-	local function paint_controls(frame, template, display)
-		local color = COLORS[display.points_color]
-		frame.points:SetText(display.points)
-		frame.points:SetTextColor(color.r, color.g, color.b)
-
-		show(frame.pointsleft, display.left)
-		if display.left then
-			frame.pointsleft.text:SetFormattedText(L["You have %d talent |4point:points; left"], display.left)
-		end
-
-		local editname = frame.editname
-		show(editname, display.name)
-		-- leaves a name alone that is just being typed
-		if display.name and not (editname:HasFocus() and editname.template == template) then
-			editname:SetText(display.name)
-			editname.template = template
-		end
-		show(frame.targetname, display.heading)
-		frame.targetname:SetText(display.heading or "")
-
-		local checkbox = frame.checkbox
-		show(checkbox, display.checkbox)
-		if display.checkbox then
-			checkbox.label:SetText(display.checkbox.label)
-			checkbox.tooltip = display.checkbox.tooltip
-		end
-		checkbox:SetChecked(display.editing)
-
-		show(frame.bactivate, display.activate)
-		frame.bactivate.talentGroup = display.activate
 	end
 
 	-- paints the template as it is now
@@ -419,8 +393,8 @@ do
 			frame.name:SetText(tree.title)
 			show(frame.clear, tree.clear)
 		end
-		if self.frame.checkbox then
-			paint_controls(self.frame, template, display)
+		if self.controls then
+			self.controls.Paint(self.frame, template, display)
 		end
 	end
 

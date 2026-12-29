@@ -17,19 +17,6 @@ do
 		end
 	end
 
-	-- the template in the main window, nothing before that was opened
-	function Talented:GetShownTemplate()
-		return self.base and self.base.view.template
-	end
-
-	-- switches the main window to "edit" or "view"
-	function Talented:SetMode(mode)
-		if self.base then
-			-- nothing changes until the server has answered
-			self.base.view:SetMode(self:IsApplying() and "view" or mode)
-		end
-	end
-
 	function Talented:OnInitialize()
 		self.db = LibStub("AceDB-3.0"):New("TalentedDB", self.defaults)
 		for _, event in ipairs{"OnProfileChanged", "OnProfileCopied", "OnProfileReset"} do
@@ -66,8 +53,8 @@ do
 	function Talented:DeleteTemplate(template)
 		if not self:GetAllowed(template).delete then return end
 		self.Saved:Remove(template)
-		if template == self:GetShownTemplate() then
-			self:SetTemplate()
+		if template == self.MainWindow:GetTemplate() then
+			self.MainWindow:SetTemplate()
 		end
 	end
 
@@ -99,34 +86,23 @@ do
 		self:Print(reason)
 	end
 
-	-- in the main window; that stays closed as long as the client does not know the talents
-	function Talented:OpenTemplate(template)
+	-- In the main window or in the second one. Both stay closed as long as the client
+	-- does not know the talents.
+	function Talented:OpenTemplate(template, second)
 		if not self.Learned:ActiveSpec() then return end
 		if self.Rules.Repair(template) then
 			self:Print(L["The template '%s' had inconsistencies and has been fixed. Please check it before applying."], template.name)
 			self:UpdateViews(template)
 		end
-		local base = self:CreateBaseFrame()
-		self:SetTemplate(template)
-		if not base:IsVisible() then
-			ShowUIPanel(base)
+		if second then
+			self.MainWindow:OpenBeside(template)
+		else
+			self.MainWindow:Open(template)
 		end
 	end
 
-	-- without a template it is that of the active spec
-	function Talented:SetTemplate(template)
-		template = template or self.Learned:ActiveSpec()
-		local view = self:CreateBaseFrame().view
-		if template ~= view.template then
-			view:SetTemplate(template)
-			self.tabs:UpdateCheck()
-		end
-		self:ResetMode()
-	end
-
-	-- back to what the option "Always edit" says
 	function Talented:ResetMode()
-		self:SetMode(self.db.profile.always_edit and "edit" or "view")
+		self.MainWindow:ResetMode()
 	end
 
 	function Talented:OnEnable()
@@ -161,12 +137,8 @@ do
 			if cost then
 				MoneyFrame_Update(dialog:GetName() .. "MoneyFrame", cost)
 			end
-			local frame = self:Update()
+			local frame = self.MainWindow:Open(self.Learned:ActiveSpec())
 			if frame then
-				self:SetTemplate()
-				if not frame:IsVisible() then
-					ShowUIPanel(frame)
-				end
 				dialog:SetFrameLevel(frame:GetFrameLevel() + 5)
 			end
 		end
@@ -180,7 +152,7 @@ do
 
 	function Talented:UpdateMicroButtons()
 		local button = TalentMicroButton
-		if self.base and self.base:IsShown() then
+		if self.MainWindow:IsShown() then
 			button:SetButtonState("PUSHED", 1)
 		else
 			button:SetButtonState("NORMAL")
@@ -188,28 +160,7 @@ do
 	end
 
 	function Talented:ToggleTalentFrame()
-		local frame = self.base
-		if frame and frame:IsVisible() then
-			HideUIPanel(frame)
-		else
-			frame = self:Update()
-			if frame then
-				ShowUIPanel(frame)
-			end
-		end
-	end
-
-	-- The main window, with the newest talents. Nothing as long as the client does
-	-- not know them.
-	function Talented:Update()
-		self.Learned:ReadSpecs()
-		if not self.Learned:ActiveSpec() then return end
-		local frame = self:CreateBaseFrame()
-		if not self:GetShownTemplate() then
-			self:SetTemplate()
-		end
-		self:UpdateViews()
-		return frame
+		self.MainWindow:Toggle()
 	end
 
 	function Talented:LoadTemplates()
@@ -626,9 +577,6 @@ do
 			self:LayoutViews(pet.class)
 		end
 		self:UpdateViews()
-		if self.tabs then
-			self.tabs:Update()
-		end
 		self:AnswerApply(true)
 	end
 

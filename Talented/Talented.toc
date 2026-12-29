@@ -51,10 +51,11 @@ Targets.lua
 Allowed.lua
 Apply.lua
 Display.lua
+Window.lua
 View.lua
 Options.lua
 Links.lua
 Menus.lua
-Window.lua
-Ui.lua
+SpecTabs.lua
+MainWindow.lua
 Glyphs.lua

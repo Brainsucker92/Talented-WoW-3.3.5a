@@ -85,6 +85,14 @@ do
 		}}, self)
 	end
 
+	function Window.SetShown(widget, shown)
+		if shown then
+			widget:Show()
+		else
+			widget:Hide()
+		end
+	end
+
 	local function add_close_button(frame)
 		local close = CreateFrame("Button", nil, frame)
 		close:SetNormalTexture(make_texture(close, "Interface\\Buttons\\UI-Panel-MinimizeButton-Up"))
