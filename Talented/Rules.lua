@@ -29,10 +29,11 @@ do
 		return (talent.row - 1) * (Rules.IsPet(class) and 3 or 5)
 	end
 
-	local function count(ranks)
+	-- the ranks may be of more talents than this client has, those do not count
+	local function count(tree, ranks)
 		local points = 0
-		for _, rank in ipairs(ranks) do
-			points = points + rank
+		for index = 1, #tree do
+			points = points + ranks[index]
 		end
 		return points
 	end
@@ -52,7 +53,7 @@ do
 	-- index of the talent that has to be full. Nothing for an open talent.
 	function Rules.Missing(template, tab, index)
 		local tree, ranks = Talented.Trees.Of(template.class)[tab], template[tab]
-		return get_missing(template.class, tree, ranks, count(ranks), index)
+		return get_missing(template.class, tree, ranks, count(tree, ranks), index)
 	end
 
 	-- The number of the tree that is clearly ahead, by the rule the game has for its
@@ -86,7 +87,7 @@ do
 		local result = {state = {}, points = {}, total = 0}
 		for tab, tree in ipairs(Talented.Trees.Of(class)) do
 			local ranks, state = template[tab], {}
-			local points = count(ranks)
+			local points = count(tree, ranks)
 			for index, talent in ipairs(tree) do
 				local tier, req = get_missing(class, tree, ranks, points, index)
 				if tier or req or talent.absent then

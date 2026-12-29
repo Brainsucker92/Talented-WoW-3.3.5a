@@ -61,16 +61,29 @@ check.test("saved templates follow the pet to the other twin and back", function
 	check.eq({game:template("A")[1][2], game:template("A")[1][3]}, {1, 0})
 end)
 
--- a client that says something else about the first talent of a warrior than the data
-local function differing(change)
-	local game = wow.new{late = true}
-	game.env.print = function() end
-	local known = game.env.GetTalentInfo
-	game.env.GetTalentInfo = function(tab, index, ...)
-		local info = {known(tab, index, ...)}
-		if tab == 1 and index == 1 then change(info) end
-		return unpack(info, 1, 10)
+check.test("the data has the same talents as the game, for every class", function()
+	for _, class in ipairs{"WARRIOR", "DEATHKNIGHT", "PALADIN", "PRIEST", "SHAMAN", "DRUID", "ROGUE", "MAGE", "WARLOCK",
+		"HUNTER"} do
+		local game = wow.new{class = class}
+		check.eq({#game.chat, game.dialog}, {0}, class)
 	end
+	local game, Trees = hunter()
+	for _, class in ipairs{"Ferocity", "Cunning", "Tenacity"} do
+		local expected, tree = game:trees(class)[1], Trees.Of(class)[1]
+		check.eq(#tree, #expected, class)
+		for index, talent in ipairs(tree) do
+			local other = expected[index]
+			check.eq({talent.row, talent.column, #talent.ranks, talent.req, talent.twin},
+				{other.row, other.column, other.ranks, other.req, other.twin}, class .. " " .. index)
+		end
+	end
+end)
+
+-- what becomes of the first talent of a warrior, and whether there was a warning, in a client where it
+-- is different
+local function differing(change)
+	local game = wow.new{late = true, change = function(trees) change(trees[1][1]) end}
+	game.env.print = function() end
 	game.late = nil
 	game:fire("PLAYER_TALENT_UPDATE")
 	local warned = false
@@ -81,15 +94,35 @@ end
 check.test("where the client disagrees about a talent it is right", function()
 	local talent, warned = differing(function() end)
 	check.eq({#talent.ranks, talent.row, talent.column, warned}, {3, 1, 1, false})
-	talent, warned = differing(function(info) info[6] = 2 end)
+	talent, warned = differing(function(first) first.ranks = 2 end)
 	check.eq({#talent.ranks, warned}, {2, true})
-	talent, warned = differing(function(info) info[4] = 4 end)
+	talent, warned = differing(function(first) first.column = 4 end)
 	check.eq({talent.column, warned}, {4, true})
-	talent, warned = differing(function(info) info[1] = nil end)
+	talent, warned = differing(function(first) first.missing = true end)
 	check.eq({talent.absent, warned}, {true, true})
 end)
 
 check.test("a talent with more ranks than the data can't be corrected", function()
-	local _, _, game = differing(function(info) info[6] = 5 end)
+	local _, _, game = differing(function(first) first.ranks = 5 end)
 	check.eq(game.dialog.which, "TALENTED_DISABLE")
+end)
+
+check.test("points in a talent this client does not have are kept, but do not count", function()
+	local game = wow.new()
+	local template = game.talented.Template.New("WARRIOR")
+	template[1][2], template[1][31] = 5, 1
+	local text = game.talented.Template.ToText(template)
+
+	game = wow.new{free = {10}, late = true, change = function(trees) trees[1][31] = nil end,
+		saved = {global = {templates = {Old = text}}}}
+	game.env.print = function() end
+	game.late = nil
+	game:fire("PLAYER_TALENT_UPDATE")
+	game:openTalents()
+	game:choose("Templates", "WARRIOR", "Old")
+	check.eq(game:shown(1), 5)
+	game:choose("Actions", "Apply template")
+	game:answer()
+	check.eq({game.specs[1].ranks[1][2], game.specs[1].free}, {5, 5})
+	check.eq(game:logout().global.templates.Old, text)
 end)

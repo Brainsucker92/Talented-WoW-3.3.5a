@@ -55,36 +55,31 @@ check.test("a copy is complete and on its own", function()
 end)
 
 check.test("of two pet talents on one square the points go to the one the pet has", function()
-	local tree = game:trees("Cunning")[1]
-	local template = Template.New("Cunning")
+	local hunter = wow.new{class = "HUNTER", pet = {class = "Cunning", free = 16}}
+	local Fit, New = hunter.talented.Template.Fit, hunter.talented.Template.New
+	local template = New("Cunning")
 	template[1][2], template[1][3] = 1, 2
-	Template.Fit(template)
+	Fit(template)
 	check.eq({template[1][2], template[1][3]}, {3, 0})
-	tree[2].absent, tree[3].absent = true, nil
-	Template.Fit(template)
+	hunter:callPet{class = "Cunning", name = "Owl", free = 16, twins = true}
+	Fit(template)
 	check.eq({template[1][2], template[1][3]}, {0, 3})
-	tree[2].absent, tree[3].absent = nil, true
 end)
 
 check.test("the talents are compared with the game as soon as it knows them, and only once", function()
-	local late = wow.new{late = true, saved = {global = {templates = {A = "MmA"}}}}
-	local asked = 0
-	late.env.GetTalentTabInfo = function(tab)
-		asked = asked + 1
-		return "Tree " .. tab, "Icon", 0, "Background", 0
-	end
+	local late = wow.new{late = true, change = function(trees) trees[2].name = "Rage" end}
+	local function name() return late.talented.Trees.Of("WARRIOR")[2].name end
+	check.eq(name(), "Fury")
 	late.late = nil
 	late:fire("PLAYER_TALENT_UPDATE")
-	check.eq(asked, 3)
+	check.eq(name(), "Rage")
+	late:trees("WARRIOR")[2].name = "Wrath"
 	late:fire("PLAYER_TALENT_UPDATE")
-	check.eq(asked, 3)
-	check.eq(late.talented.Trees.Of("WARRIOR")[2].name, "Tree 2")
+	check.eq(name(), "Rage")
 end)
 
 check.test("talents that do not fit the game are reported once", function()
-	local late = wow.new{late = true}
-	local known = late.env.GetTalentInfo
-	late.env.GetTalentInfo = function(...) return "Something else", select(2, known(...)) end
+	local late = wow.new{late = true, change = function(trees) trees[1][1].name = "Something else" end}
 	late.late = nil
 	late:fire("PLAYER_TALENT_UPDATE")
 	check.eq(late.dialog.which, "TALENTED_DISABLE")

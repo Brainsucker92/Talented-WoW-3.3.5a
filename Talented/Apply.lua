@@ -23,9 +23,9 @@ do
 	local function count_missing(ranks, learner)
 		local learned, missing = {class = ranks.class}, 0
 		learner:ReadRanks(learned)
-		for tab, tree in ipairs(ranks) do
+		for tab, tree in ipairs(learned) do
 			for index, rank in ipairs(tree) do
-				missing = missing + math.max(0, rank - learned[tab][index])
+				missing = missing + math.max(0, ranks[tab][index] - rank)
 			end
 		end
 		return missing

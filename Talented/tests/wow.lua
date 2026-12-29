@@ -4,10 +4,12 @@
 --   local game = wow.new{class = "WARRIOR", free = {5, 60}}   -- a client with globals of its own
 --   local game = wow.new{class = "HUNTER", pet = {class = "Cunning", free = 16}, saved = {...}}
 --   game:openTalents()                                        -- like a player: open, choose, click
+--   local game = wow.new{change = function(trees) trees[1][2].ranks = 1 end}   -- another client
 --
 -- What the character has learned:  game.specs[1].ranks[tab][index], game.pet.ranks[1][index]
 -- Its glyphs:  game.glyphs[1][slot] = spell; the type a glyph on the cursor has: game.glyphInHand
 -- The fields the client keeps on a frame start with _ so that they stay apart from Talented's own.
+local client_trees = require("client_trees")
 local wow = {}
 
 local function noop() end
@@ -141,10 +143,49 @@ function Game:load(path)
 	setfenv(assert(loadstring(text, "@" .. path)), self.env)()
 end
 
--- Talents: the trees are those of Talented's own data, which it checks against the game when it runs
--- there.
+-- Talents: the client has trees of its own, so that wrong data in Talented can't go unnoticed.
 
-function Game:trees(class) return self.env.Talented.Trees.Of(class) end
+local function read_talent(text)
+	local row, column, ranks, square = text:match("^(%w)(%d)(%d)<?(%w*)$")
+	return {row = tonumber(row, 16), column = tonumber(column), ranks = tonumber(ranks), requires = square}
+end
+
+local function read_tree(name, background, text)
+	local tree, squares = {name = name, background = background}, {}
+	for word in text:gmatch("%S+") do
+		local talent, index = read_talent(word), #tree + 1
+		local square = word:sub(1, 2)
+		tree[index] = talent
+		if squares[square] then
+			talent.twin, tree[squares[square]].twin = squares[square], index
+		else
+			squares[square] = index
+		end
+	end
+	for index, talent in ipairs(tree) do
+		talent.req = squares[talent.requires]
+		-- the second twin requires the second one above it
+		if talent.req and talent.twin and talent.twin < index then talent.req = tree[talent.req].twin or talent.req end
+	end
+	return tree
+end
+
+-- the trees of a class; of a talent there are row, column, ranks (how many), req and twin (numbers of
+-- talents), and for a changed client also name, and missing if the client says nothing about it
+function Game:trees(class)
+	if not self.trees_of[class] then
+		local trees = {}
+		for tab, tree in ipairs(client_trees[class]) do trees[tab] = read_tree(unpack(tree)) end
+		self.trees_of[class] = trees
+	end
+	return self.trees_of[class]
+end
+
+-- only the numbers of the spells come from Talented
+function Game:talentName(class, tab, index)
+	local tree = self.env.Talented.Trees.Of(class)[tab]
+	return self:trees(class)[tab][index].name or "Spell " .. (tree[index] and tree[index].ranks[1] or "unknown")
+end
 
 function Game:empty(class)
 	local ranks = {}
@@ -179,8 +220,8 @@ function Game:mayLearn(owner, tab, index)
 	local tree = self:trees(owner.class)[tab]
 	local talent, tier = tree[index], #self:trees(owner.class) == 1 and 3 or 5
 	local rank = self:rank(owner, tab, index)
-	return owner.free > 0 and rank < #talent.ranks and points(owner.ranks[tab]) >= (talent.row - 1) * tier
-		and (not talent.req or owner.ranks[tab][talent.req] == #tree[talent.req].ranks)
+	return owner.free > 0 and rank < talent.ranks and points(owner.ranks[tab]) >= (talent.row - 1) * tier
+		and (not talent.req or owner.ranks[tab][talent.req] == tree[talent.req].ranks)
 end
 
 function Game:learn(owner, tab, index)
@@ -192,12 +233,8 @@ end
 
 -- the pet has either a talent or its twin on the same square; the client knows no name for the other
 function Game:petLacks(tab, index)
-	local tree = self:trees(self.pet.class)[tab]
-	local talent, before = tree[index], tree[index - 1]
-	local twin = before and before.row == talent.row and before.column == talent.column
-	local after = tree[index + 1]
-	local first = after and after.row == talent.row and after.column == talent.column
-	return twin and not self.pet.twins or first and self.pet.twins
+	local twin = self:trees(self.pet.class)[tab][index].twin
+	return twin and (twin > index) == (self.pet.twins == true)
 end
 
 local function globals(game)
@@ -339,11 +376,12 @@ local function globals(game)
 	env.GetTalentInfo = function(tab, index, inspect, pet, group)
 		local owner = game:owner(inspect, pet, group)
 		local talent = owner and game:trees(owner.class)[tab][index]
-		if not talent then return end
+		if not talent or talent.missing then return end
 		if pet and game:petLacks(tab, index) then return nil, nil, talent.row, talent.column, 0, 0, nil, nil, 0 end
 		local rank = game:rank(owner, tab, index)
 		local preview = owner.preview and owner.preview.ranks[tab][index] or rank
-		return "Spell " .. talent.ranks[1], "Icon", talent.row, talent.column, rank, #talent.ranks, nil, 1, preview, 1
+		return game:talentName(owner.class, tab, index), "Icon", talent.row, talent.column, rank, talent.ranks, nil, 1,
+			preview, 1
 	end
 	env.GetTalentPrereqs = function(tab, index)
 		local tree = game:trees(game.class)[tab]
@@ -406,16 +444,18 @@ function Game:answer(refused)
 	sent(refused)
 end
 
--- options: class, free = {points left per spec}, active, pet = {class, name, free}, saved = TalentedDB,
+-- options: change = function(trees), what this client has other than usual in the trees of the character;
+-- late, if the client does not know the talents yet; class, free = {points left per spec}, active, pet = {class, name, free}, saved = TalentedDB,
 -- profile = {option = value}
 function wow.new(options)
 	options = options or {}
-	local game = setmetatable({class = options.class or "WARRIOR", active = options.active or 1, specs = {},
+	local game = setmetatable({class = options.class or "WARRIOR", active = options.active or 1, specs = {}, trees_of = {},
 		frames = {}, glyphs = {}, chat = {}, errors = {}, cvars = {previewTalents = "0"}}, Game)
 	for _, free in ipairs(options.free or {71}) do
 		game.specs[#game.specs + 1] = {class = game.class, free = free}
 	end
-	game.late = options.late -- the client does not know the talents yet when the addon loads
+	game.late = options.late
+	if options.change then options.change(game:trees(game.class)) end
 	globals(game)
 	game.env.TalentedDB = options.saved
 
@@ -611,7 +651,8 @@ function Game:random(class, count)
 	for _ = 1, count * 20 do
 		local tab = math.random(#trees)
 		local index = math.random(#trees[tab])
-		if not trees[tab][index].absent then self:learn(owner, tab, index) end
+		local twin = trees[tab][index].twin
+		if not twin or twin > index then self:learn(owner, tab, index) end
 	end
 	return owner.ranks
 end

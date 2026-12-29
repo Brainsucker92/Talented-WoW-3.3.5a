@@ -27,11 +27,11 @@ check.test("a talent waits for the one it requires, and the reason is given", fu
 	for i, talent in ipairs(tree) do if talent.req and not index then index = i end end
 	local req, tier = tree[index].req, (tree[index].row - 1) * 5
 	local template = build("WARRIOR", {1, 2, 5}, {1, 1, 3}, {1, 3, 2}, {1, 6, 3}, {1, 5, 3}, {1, 4, 2})
-	template[1][req] = #tree[req].ranks - 1
+	template[1][req] = tree[req].ranks - 1
 	check.eq(Rules.Check(template).points[1] >= tier, true)
 	check.eq(Rules.Check(template).state[1][index], "unavailable")
 	check.eq({Rules.Missing(template, 1, index)}, {nil, req})
-	template[1][req] = #tree[req].ranks
+	template[1][req] = tree[req].ranks
 	check.eq(Rules.Check(template).state[1][index], "empty")
 	check.eq({Rules.Missing(template, 1, index)}, {})
 	check.eq({Rules.Missing(build("WARRIOR"), 1, index)}, {tier, req})

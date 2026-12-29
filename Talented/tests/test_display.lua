@@ -17,7 +17,7 @@ end
 
 check.test("a talent is green while it has room, gold when it is full, gray when it is closed", function()
 	local game = wow.new()
-	local full = #game:trees("WARRIOR")[1][2].ranks
+	local full = game:trees("WARRIOR")[1][2].ranks
 	local display = game.talented:GetDisplay(make(game, "WARRIOR", {{1, 1, 1}, {1, 2, full}}), "view")
 	check.eq(talent(display, 1, 1), {1, "green"})
 	check.eq(talent(display, 1, 2), {full, "gold"})
@@ -99,9 +99,10 @@ check.test("a talent that the pet can't have is not shown", function()
 	game:openTalents()
 	local display = game.talented:GetDisplay(game.talented.Learned:Pet(), "edit")
 	local hidden = 0
-	for index, info in ipairs(game:trees("Cunning")[1]) do
-		check.eq(display.trees[1].talents[index] == nil, info.absent == true, "talent " .. index)
-		if info.absent then hidden = hidden + 1 end
+	for index in ipairs(game:trees("Cunning")[1]) do
+		local lacks = game:petLacks(1, index) == true
+		check.eq(display.trees[1].talents[index] == nil, lacks, "talent " .. index)
+		if lacks then hidden = hidden + 1 end
 	end
 	check.eq(hidden > 0, true)
 end)
