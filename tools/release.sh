@@ -2,13 +2,13 @@
 # Prepares a release from the "## Unreleased" section of Talented/CHANGES.md:
 # sets the version, commits, tags and builds the files in dist/. Nothing is pushed.
 #
-#   sh tools/release.sh
+#   sh tools/release.sh           the next small version, v2.5.1 after v2.5.0
+#   sh tools/release.sh v2.6.0    this version
 set -eu
 cd "$(dirname "$0")/.."
 
 toc=Talented/Talented.toc
 changes=Talented/CHANGES.md
-base=v2.4.6c-mod
 
 die() { echo "release: $*" >&2; exit 1; }
 
@@ -18,9 +18,15 @@ die() { echo "release: $*" >&2; exit 1; }
 notes=$(awk '/^## /{on = ($0 == "## Unreleased"); next} on' "$changes" | sed '/./,$!d')
 [ -n "$notes" ] || die "no entries under '## Unreleased' in $changes"
 
-# one more than the highest release so far
-last=$(git tag --list "$base.*" | sed "s/^$base\.//" | sort -n | tail -1)
-version=$base.$((${last:-0} + 1))
+last=$(git tag --list | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | sort -V | tail -1)
+version=${1:-}
+if [ -z "$version" ]; then
+	[ -n "$last" ] || die "name the version, there is none to count on from"
+	version=${last%.*}.$((${last##*.} + 1))
+fi
+echo "$version" | grep -qE '^v[0-9]+\.[0-9]+\.[0-9]+$' || die "$version is not a version like v2.5.0"
+[ "$version" != "$last" ] && [ "$(printf '%s\n' "$last" "$version" | sort -V | tail -1)" = "$version" ] ||
+	die "$version is not newer than $last"
 
 (cd Talented && lua5.1 tests/run.lua) || die "the tests fail"
 
