@@ -10,8 +10,10 @@ learned and lets you plan builds that you can learn later.
 
 - **Templates:** plan builds for any class, including hunter pets, and keep them
   under your own names.
+- **Standard templates:** the usual PvE and PvP builds for every class and role
+  are included. Copy one to change it.
 - **Apply:** learn all talents of a template at once.
-- **Targets:** show the ranks of a saved template next to your talents while you
+- **Targets:** show the ranks of a template next to your talents while you
   level.
 - **Inspect:** look at another player's talents and save them as a template.
 - **Sharing:** send a template to another player who uses Talented.

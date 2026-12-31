@@ -44,6 +44,7 @@ tabdata.lua
 Trees.lua
 Template.lua
 SavedTemplates.lua
+StandardTemplates.lua
 Rules.lua
 Learner.lua
 LearnedTemplates.lua

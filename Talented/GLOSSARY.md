@@ -19,6 +19,11 @@ _Avoid_: talent group, alternate
 A **Template** the player keeps under a name of its own. It can be edited, for any class.
 _Avoid_: stored template, database entry
 
+**Standard Template**:
+A **Template** that comes with Talented: a usual build of a class for one of its roles, in PvE or PvP. It
+is the same for every player and can't be changed; a copy of it is a **Saved Template**.
+_Avoid_: default template, preset
+
 **Learned Template**:
 The **Template** of someone who has really learned it: of a **Spec**, of the pet or of an inspected
 player. It changes only when they learn something. That of a pet stays when the pet is gone.
@@ -34,7 +39,7 @@ shown.
 _Avoid_: invalid template (that one can be read, but breaks the talent rules)
 
 **Target**:
-The **Saved Template** whose ranks stand beside the talents of a **Spec** or of a pet, as the build to
+The **Saved Template** or **Standard Template** whose ranks stand beside the talents of a **Spec** or of a pet, as the build to
 work towards. Under a new name it stays the target, a deleted one is none any more. A pet is known by
 its name and its talent tree.
 _Avoid_: goal, compared template
@@ -53,8 +58,8 @@ player wants it to; a **Template** with more points is not wrong.
 _Avoid_: talent cap as a rule, maximum
 
 **Kind**:
-What a **Template** shows: the talents of a **Spec** or of a pet, a **Saved Template** or an **Inspected
-Template**. The kind decides what the player may do with it.
+What a **Template** shows: the talents of a **Spec** or of a pet, a **Saved Template**, a **Standard
+Template** or an **Inspected Template**. The kind decides what the player may do with it.
 _Avoid_: type, status
 
 **Learn**:

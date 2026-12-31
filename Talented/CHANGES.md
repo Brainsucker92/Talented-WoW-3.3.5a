@@ -3,6 +3,13 @@
 This is an altered version of Talented v2.4.6c by Jerry. It is not the original
 addon.
 
+## Unreleased
+
+- Talented comes with 45 standard templates: the usual level 80 builds for every
+  class and each of its roles, for PvE and PvP. They are in the "Templates" menu
+  below your own ones and can be applied, set as target, exported and sent. They
+  can't be changed, but a copy of one can.
+
 ## December 2026
 
 - The glyph window and the spec tabs are part of the addon; the separate addons

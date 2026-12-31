@@ -25,6 +25,7 @@ L["Hook the Talent Inspection UI."] = "Talented bei Talentbetrachtung von andere
 L["Output URL in Chat"] = "URL in Chat ausgeben"
 L["Directly outputs the URL in Chat instead of using a Dialog."] = "Gibt die URL direkt im Chat aus, statt in einem Dialogfenster."
 
+L["Standard templates"] = "Standardvorlagen"
 L["Inspected Characters"] = "Betrachtete Charaktere"
 L["Edit template"] = "Vorlage änderbar"
 L["Edit talents"] = "Talente änderbar"

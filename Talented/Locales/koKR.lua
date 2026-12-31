@@ -25,6 +25,7 @@ L["Hook the Talent Inspection UI."] = "특성 살펴보기 UI로 대체합니다
 L["Output URL in Chat"] = "대화창에 URL 출력"
 L["Directly outputs the URL in Chat instead of using a Dialog."] = "별도의 복사 창을 사용하지 않고 대화창에 URL을 바로 출력합니다."
 
+L["Standard templates"] = "기본 템플릿"
 L["Inspected Characters"] = "살펴보기 한 캐릭터"
 L["Edit template"] = "템플릿 편집"
 L["Edit talents"] = "특성 편집"

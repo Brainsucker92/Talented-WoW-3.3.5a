@@ -7,6 +7,7 @@ local Talented = _G.Talented
 --   "spec"       what the character has learned in one of the two specs
 --   "pet"        what the pet has learned
 --   "saved"      a template of the player (see SavedTemplates.lua)
+--   "standard"   a template that comes with Talented (see StandardTemplates.lua)
 --   "inspected"  what another player had learned
 --
 
@@ -28,13 +29,13 @@ do
 				clear_target = self.Targets:Get(template) ~= nil
 			}
 		end
-		local saved = kind == "saved"
+		local saved, standard = kind == "saved", kind == "standard"
 		return {
-			edit = true,
-			rename = true,
+			edit = not standard,
+			rename = not standard,
 			delete = saved,
 			apply = learner ~= nil,
-			set_target = saved and learner ~= nil
+			set_target = (saved or standard) and learner ~= nil
 		}
 	end
 end

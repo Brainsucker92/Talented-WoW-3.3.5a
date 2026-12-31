@@ -25,6 +25,7 @@ L["Hook the Talent Inspection UI."] = "使用 Talented 天赋面板替代默认�
 L["Output URL in Chat"] = "输出链接到聊天框"
 L["Directly outputs the URL in Chat instead of using a Dialog."] = "直接输出链接到聊天框。"
 
+L["Standard templates"] = "标准模板"
 L["Inspected Characters"] = "观察过的玩家"
 L["Edit template"] = "编辑模板"
 L["Edit talents"] = "编辑天赋"

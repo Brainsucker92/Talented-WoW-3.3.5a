@@ -25,6 +25,7 @@ L["Hook the Talent Inspection UI."] = true
 L["Output URL in Chat"] = true
 L["Directly outputs the URL in Chat instead of using a Dialog."] = true
 
+L["Standard templates"] = true
 L["Inspected Characters"] = true
 L["Edit template"] = true
 L["Edit talents"] = true

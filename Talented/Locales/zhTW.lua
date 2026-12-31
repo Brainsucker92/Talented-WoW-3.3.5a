@@ -25,6 +25,7 @@ L["Hook the Talent Inspection UI."] = "使觀察視窗的天賦UI使用Talented"
 L["Output URL in Chat"] = "聊天框網頁連結"
 L["Directly outputs the URL in Chat instead of using a Dialog."] = "直接在聊天框貼出網頁連結"
 
+L["Standard templates"] = "標準範本"
 L["Inspected Characters"] = "觀察過的玩家"
 L["Edit template"] = "編輯範本"
 L["Edit talents"] = "編輯天賦"

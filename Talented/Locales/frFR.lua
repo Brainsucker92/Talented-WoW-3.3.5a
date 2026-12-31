@@ -23,6 +23,7 @@ L["Hook Inspect UI"] = "Remplacer la fenêtre d'inspection"
 L["Hook the Talent Inspection UI."] = "Remplace l'onglet talent de la fenêtre d'inspection."
 L["Directly outputs the URL in Chat instead of using a Dialog."] = "Mettre les URLs directement dans le chat au lieu d'utiliser une boîte de dialogue."
 
+L["Standard templates"] = "Templates standard"
 L["Inspected Characters"] = "Personnages inspectés"
 L["Edit template"] = "Editer le template"
 L["Edit talents"] = "Modifier les talents"

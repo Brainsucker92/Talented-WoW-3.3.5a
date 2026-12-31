@@ -3,11 +3,13 @@ local Talented = _G.Talented
 -------------------------------------------------------------------------------
 -- Targets.lua
 --
--- Which saved template is the target of a spec or of a pet, for all characters.
+-- Which saved or standard template is the target of a spec or of a pet, for all
+-- characters.
 -- Here a target is the template itself and not its name: under a new name it stays
 -- the target, and once it is deleted it is none any more, without anybody having
--- to say so. The saved variables hold the names; they are read once at login and
--- written once at logout, and nobody else looks into them.
+-- to say so. The saved variables hold the names, of a standard template together
+-- with the class; they are read once at login and written once at logout, and
+-- nobody else looks into them.
 --
 
 do
@@ -25,8 +27,21 @@ do
 		end
 	end
 
-	local function is_saved(template)
-		return Talented.Saved:Get(template.name) == template
+	-- a saved template may have been deleted
+	local function exists(template)
+		return template.kind == "standard" or Talented.Saved:Get(template.name) == template
+	end
+
+	-- what the saved variables hold of a target
+	local function to_name(target)
+		return target.kind == "standard" and {class = target.class, standard = target.name} or target.name
+	end
+
+	local function from_name(name)
+		if type(name) == "table" then
+			return name.class and Talented.Standard:Get(name.class, name.standard)
+		end
+		return Talented.Saved:Get(name)
 	end
 
 	-- a pet used to be known by its name alone
@@ -44,7 +59,7 @@ do
 			if char.targets then
 				local targets = {}
 				for owner, name in pairs(char.targets) do
-					local target = Talented.Saved:Get(name)
+					local target = from_name(name)
 					if target then
 						targets[upgrade_owner(owner, target)] = target
 					elseif Talented.Saved:IsDamaged(name) then
@@ -63,8 +78,8 @@ do
 			for owner, target in pairs(targets) do
 				if type(target) == "string" then
 					names[owner] = target
-				elseif is_saved(target) then
-					names[owner] = target.name
+				elseif exists(target) then
+					names[owner] = to_name(target)
 				end
 			end
 		end
@@ -73,7 +88,7 @@ do
 	-- the target of the spec or the pet that goes with the template, if there is one
 	function Targets:Get(template)
 		local target = self.own[find_owner(template)]
-		if type(target) == "table" and is_saved(target) and target.class == template.class
+		if type(target) == "table" and exists(target) and target.class == template.class
 			and Talented.Rules.IsValid(target) then
 			return target
 		end
@@ -87,7 +102,7 @@ do
 		end
 	end
 
-	-- makes the saved template the target of the spec or the pet that could learn it now
+	-- makes the template the target of the spec or the pet that could learn it now
 	function Targets:Set(template)
 		set(self, template, template)
 	end

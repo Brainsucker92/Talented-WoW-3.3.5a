@@ -28,6 +28,7 @@ L["Hook the Talent Inspection UI."] = "Интеграция с UI осмотра
 L["Output URL in Chat"] = "Выврд ссылки в чат"
 L["Directly outputs the URL in Chat instead of using a Dialog."] = "Прямой вывод URL-ссылки в чат, с помощью диалога."
 
+L["Standard templates"] = "Стандартные шаблоны"
 L["Inspected Characters"] = "Осмотренные персонажи"
 L["Edit template"] = "Редактировать шаблон"
 L["Edit talents"] = "Редактировать таланты"

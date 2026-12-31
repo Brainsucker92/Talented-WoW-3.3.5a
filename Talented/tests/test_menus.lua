@@ -30,10 +30,11 @@ check.test("the menu of the templates has the specs, the pet, every class and th
 	game:build("B", {{1, 1, 1}}, "MAGE")
 	game:build("A", {}, "MAGE")
 	local menu = Menus.Templates()
-	check.eq(lines(menu), {"Primary - 0/0/0", "-Secondary", "-View Pet Spec", "-", "-WARRIOR", "-DEATHKNIGHT", "-PALADIN",
-		"-PRIEST", "-SHAMAN", "-DRUID", "-ROGUE", "MAGE", "-WARLOCK", "-HUNTER", "-Ferocity", "-Tenacity", "-Cunning", "-",
+	check.eq(lines(menu), {"Primary - 0/0/0", "-Secondary", "-View Pet Spec", "-", "WARRIOR", "DEATHKNIGHT", "PALADIN",
+		"PRIEST", "SHAMAN", "DRUID", "ROGUE", "MAGE", "WARLOCK", "HUNTER", "-Ferocity", "-Tenacity", "-Cunning", "-",
 		"-Inspected Characters"})
-	check.eq(lines(menu[12].menuList), {"*A - 0/0/0", "B - Arcane 1/0/0"})
+	local mage = lines(menu[12].menuList)
+	check.eq({mage[1], mage[2], mage[3]}, {"*A - 0/0/0", "B - Arcane 1/0/0", "-"})
 	game = wow.new()
 	game:openTalents()
 	check.eq({lines(game.talented.Menus.Templates())[3], lines(game.talented.Menus.Templates())[1]}, {"-", "*Primary - 0/0/0"})

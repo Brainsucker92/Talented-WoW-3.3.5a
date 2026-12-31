@@ -98,8 +98,17 @@ do
 			list[#list + 1] = describe(template, name, get_color(template.class))
 		end
 		for _, class in ipairs(CLASSES) do
-			local list = lists[class]
+			local list, standard = lists[class], Talented.Standard:Of(class)
 			table.sort(list, by_text)
+			if #standard > 0 then
+				if #list > 0 then
+					list[#list + 1] = separator()
+				end
+				list[#list + 1] = {text = L["Standard templates"], isTitle = true, notCheckable = true}
+				for _, template in ipairs(standard) do
+					list[#list + 1] = describe(template, template.name, get_color(class))
+				end
+			end
 			menu[#menu + 1] = {
 				text = class_names[class],
 				colorCode = #list > 0 and get_color(class) or nil,
@@ -186,10 +195,11 @@ do
 			classes[index] = {text = class_names[class], colorCode = get_color(class), func = create, arg1 = class}
 		end
 
-		-- a saved template can be the target or not, a spec or a pet can only lose its own
+		-- a spec or a pet can only lose its target, any other template can be one or not
+		local own = template.kind == "spec" or template.kind == "pet"
 		local is_target = allowed.set_target and Targets:Get(template) == template
 		local target = {
-			text = allowed.rename and L["Set as target"] or L["Clear target"],
+			text = own and L["Clear target"] or L["Set as target"],
 			disabled = not (allowed.set_target or allowed.clear_target),
 			checked = is_target,
 			func = function()
