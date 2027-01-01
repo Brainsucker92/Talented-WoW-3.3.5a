@@ -35,6 +35,7 @@ L["Remove all talent points from this tree."] = "Vider cet arbre de ces points d
 L["Level %d"] = "Niveau %d"
 L["You have %d talent |4point:points; left"] = "Il vous reste %d |4point:points; de talents"
 L["Are you sure that you want to learn \"%s (%d/%d)\" ?"] = "Êtes vous sur de vouloir apprendre \"%s (%d/%d)\" ?"
+L["Do you want to apply the template \"%s\" (%s)? This spends %d talent |4point:points;."] = "Voulez-vous appliquer le template \"%s\" (%s) ? Cela dépense %d |4point:points; de talent."
 
 L["Switch to this Spec"] = "Basculer vers cette spécialisation"
 L["View Pet Spec"] = "Voir la spécialisation du familier"

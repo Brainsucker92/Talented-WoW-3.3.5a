@@ -121,7 +121,7 @@ check.test("points in a talent this client does not have are kept, but do not co
 	game:openTalents()
 	game:choose("Templates", "WARRIOR", "Old")
 	check.eq(game:shown(1), 5)
-	game:choose("Actions", "Apply template")
+	game:apply()
 	game:answer()
 	check.eq({game.specs[1].ranks[1][2], game.specs[1].free}, {5, 5})
 	check.eq(game:logout().global.templates.Old, text)

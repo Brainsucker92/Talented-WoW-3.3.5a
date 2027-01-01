@@ -42,6 +42,7 @@ L["Level %d"] = "%d 레벨"
 L["%d/%d"] = "%d/%d"
 L["You have %d talent |4point:points; left"] = "남은 특성 포인트: %d"
 L["Are you sure that you want to learn \"%s (%d/%d)\" ?"] = "정말로 배우겠습니까 \"%s (%d/%d)\" ?"
+L["Do you want to apply the template \"%s\" (%s)? This spends %d talent |4point:points;."] = "\"%s\" 템플릿을 적용하시겠습니까 (%s)? 사용되는 특성 포인트: %d"
 
 L["Switch to this Spec"] = "이 특성으로 전환"
 L["View Pet Spec"] = "소환수 특성 보기"

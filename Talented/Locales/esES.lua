@@ -42,6 +42,7 @@ L["Level %d"] = "Nivel %d"
 L["%d/%d"] = "%d/%d"
 L["You have %d talent |4point:points; left"] = "Tienes %d |4punto:puntos; de talento restantes"
 L["Are you sure that you want to learn \"%s (%d/%d)\" ?"] = "¿ Seguro que quieres aprender \"%s (%d/%d)\" ?"
+L["Do you want to apply the template \"%s\" (%s)? This spends %d talent |4point:points;."] = "¿Quieres aplicar la plantilla \"%s\" (%s)? Se gastarán %d |4punto:puntos; de talento."
 
 L["Switch to this Spec"] = "Cambiar a esta build"
 L["View Pet Spec"] = "Mostrar la build de la mascota"

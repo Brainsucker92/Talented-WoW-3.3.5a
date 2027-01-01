@@ -10,6 +10,9 @@ addon.
   template or an inspected player. Each talent that differs shows the other rank,
   blue if the other template has more points in it and red if it has fewer. A line
   above the talents tells how many differ.
+- "Apply template" asks before it spends the points, with the template, the spec and
+  the number of points. Without "Confirm Learning" there is no question, as for
+  single talents.
 
 ## v2.5.0 (2027-01-01)
 

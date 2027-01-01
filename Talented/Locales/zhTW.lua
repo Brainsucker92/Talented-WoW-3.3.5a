@@ -42,6 +42,7 @@ L["Level %d"] = "等級%d"
 L["%d/%d"] = "%d/%d"
 L["You have %d talent |4point:points; left"] = "您還有%d點天賦點數剩餘"
 L["Are you sure that you want to learn \"%s (%d/%d)\" ?"] = "是否確認學習\“%s (%d/%d)\”？"
+L["Do you want to apply the template \"%s\" (%s)? This spends %d talent |4point:points;."] = "是否應用範本\"%s\"（%s）？將花費%d點天賦點數。"
 
 L["Switch to this Spec"] = "切換到這個天賦配點方案"
 L["View Pet Spec"] = "查看寵物天賦"

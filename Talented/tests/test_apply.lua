@@ -9,7 +9,7 @@ check.test("applying learns the talents of the template and then shows the own s
 	game:openTalents()
 	-- five points first, then a talent of the second tier
 	game:build("Fury", {{2, 1, 3}, {2, 2, 2}, {2, 3, 2}})
-	game:choose("Actions", "Apply template")
+	game:apply()
 	game:answer()
 	check.eq({game.specs[1].ranks[2][1], game.specs[1].ranks[2][2], game.specs[1].ranks[2][3]}, {3, 2, 2})
 	check.eq(last(game):match("Template applied.*"), "Template applied successfully, 3 talent points remaining.")
@@ -18,9 +18,9 @@ check.test("applying learns the talents of the template and then shows the own s
 	game:choose("Templates", "WARRIOR", "Fury")
 end)
 
-local function menu(game) game:choose("Actions", "Apply template") end
+local function menu(game) game:apply() end
 -- the menu does not offer a template of another class
-local function command(game) game.talented.options.args.apply.set(nil, "T") end
+local function command(game) game:apply("T") end
 
 local REFUSED = {
 	{"with nothing to do", menu, {}, {free = {71}}},
@@ -161,6 +161,88 @@ check.test("talents that were learned before are kept and not counted again", fu
 	game:answer()
 	check.eq({game.specs[1].ranks[1][1], game.specs[1].ranks[1][2], game.specs[1].ranks[2][1], game.specs[1].free},
 		{3, 1, 2, 0})
+end)
+
+-- The question before
+
+local function asked(options, class)
+	local game = wow.new(options or {free = {10}})
+	game:openTalents()
+	game:build("T", {{1, 1, 2}}, class)
+	game:choose("Actions", "Apply template")
+	return game
+end
+
+local function question(game) return game.dialog.question:gsub("|4(%a+):(%a+);", "%2") end
+
+check.test("nothing is learned before the question is answered, and the window stays usable", function()
+	local game = asked{free = {10, 10}, active = 2}
+	check.eq((question(game)), 'Do you want to apply the template "T" (Secondary)? This spends 2 talent points.')
+	check.eq({game.sent, buttons(game)}, {nil, {1, 1, 1}})
+	game:accept()
+	check.eq(buttons(game), {0, 0, 0})
+	game:answer()
+	check.eq(game.specs[2].ranks[1][1], 2)
+end)
+
+check.test("the question counts only the points that are missing", function()
+	local game = wow.new{free = {10}}
+	game:openTalents()
+	game.specs[1].ranks = game:empty("WARRIOR")
+	game.specs[1].ranks[1][1] = 2
+	game:build("100% T", {{1, 1, 3}})
+	game:choose("Actions", "Apply template")
+	check.eq((question(game)), 'Do you want to apply the template "100% T" (Primary)? This spends 1 talent points.')
+end)
+
+check.test("there is no question if the player wants none or if the template is refused", function()
+	local game = asked{free = {10}, profile = {confirmlearn = false}}
+	check.eq({game.dialog, game.sent ~= nil}, {nil, true})
+	game = asked{free = {1}}
+	check.eq({game.dialog, game.sent}, {})
+end)
+
+check.test("yes changes nothing once the other spec is active or the points are gone", function()
+	local game = asked{free = {10, 10}}
+	game.env.SetActiveTalentGroup(2)
+	game:accept()
+	check.eq({game.sent, buttons(game)}, {nil, {1, 1, 1}})
+	game = asked()
+	game.specs[1].free = 1
+	game:accept()
+	check.eq({game.sent, buttons(game)}, {nil, {1, 1, 1}})
+	check.eq(last(game):match("need %d"), "need 2")
+end)
+
+check.test("what is learned is what the question was about, even if the template is edited meanwhile", function()
+	local game = asked()
+	game:click(1, 1)
+	check.eq(game:shown(1), 3)
+	game:accept()
+	game:answer()
+	check.eq(game.specs[1].ranks[1][1], 2)
+end)
+
+check.test("the question about a build of a pet has the name of the pet", function()
+	local game = asked({class = "HUNTER", free = {10}, pet = {class = "Cunning", free = 10}}, "Cunning")
+	check.eq(question(game):match("%(.-%)"), "(Rex)")
+	game:callPet{class = "Cunning", name = "Wolf", free = 10}
+	game:accept()
+	check.eq(game.sent, nil)
+end)
+
+check.test("in every language the question has the template, the spec and the points in this order", function()
+	for _, language in ipairs{"deDE", "esES", "frFR", "koKR", "ruRU", "zhCN", "zhTW"} do
+		local order
+		for line in io.lines("Locales/" .. language .. ".lua") do
+			local text = line:match('^L%["Do you want to apply the template .-"%] = (.+)')
+			if text then
+				order = ""
+				for letter in text:gmatch("%%(%a)") do order = order .. letter end
+			end
+		end
+		check.eq(order, "ssd", language)
+	end
 end)
 
 -- Pets

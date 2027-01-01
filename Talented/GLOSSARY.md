@@ -74,8 +74,8 @@ window.
 _Avoid_: edit (that changes a **Saved Template** and costs nothing)
 
 **Apply**:
-**Learn** all talents of a **Template** at once. Talents that were learned before stay; a template that
-can't be learned completely is refused.
+**Learn** all talents of a **Template** at once, after a question. Talents that were learned before stay; a
+template that can't be learned completely is refused, without a question.
 _Avoid_: activate (that switches the **Spec**), load
 
 **Apply Run**:

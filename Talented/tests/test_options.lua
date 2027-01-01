@@ -27,7 +27,7 @@ check.test("\"always edit\" does not unlock the window while a template is appli
 	local game = wow.new{free = {10}}
 	game:openTalents()
 	game:build("A", {{1, 1, 2}})
-	game:choose("Actions", "Apply template")
+	game:apply()
 	game:setOption("always_edit", true)
 	check.eq(game:editing(), false)
 	game:answer()

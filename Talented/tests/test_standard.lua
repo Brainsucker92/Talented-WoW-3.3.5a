@@ -65,7 +65,7 @@ check.test("a character of level 80 can learn every standard template of its cla
 			game.specs[1].ranks, game.specs[1].free = nil, 71
 			game:fire("PLAYER_TALENT_UPDATE")
 			game:choose("Templates", class, template.name)
-			game:choose("Actions", "Apply template")
+			game:apply()
 			game:answer()
 			local learned = {game.specs[1].free}
 			for tab, ranks in ipairs(game.specs[1].ranks) do learned[tab + 1] = table.concat(ranks) end

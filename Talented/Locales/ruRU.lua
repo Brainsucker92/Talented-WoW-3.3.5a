@@ -45,6 +45,7 @@ L["Level %d"] = "Уровень %d"
 L["%d/%d"] = "%d/%d"
 L["You have %d talent |4point:points; left"] =  "У вас осталось %d |4очко:очков; талантов"
 L["Are you sure that you want to learn \"%s (%d/%d)\" ?"] = "Вы уверены, что хотите выучить \"%s (%d/%d)\" ?"
+L["Do you want to apply the template \"%s\" (%s)? This spends %d talent |4point:points;."] = "Применить шаблон \"%s\" (%s)? Будет потрачено очков талантов: %d"
 
 L["Switch to this Spec"] = "Сменить на этот спек"
 L["View Pet Spec"] = "Просмотреть спек питомца"

@@ -318,8 +318,9 @@ local function globals(game)
 	env.ShowUIPanel = function(frame) frame:Show() end
 	env.HideUIPanel = function(frame) frame:Hide() end
 	env.EasyMenu = function(menu) game.menu = menu end
-	env.StaticPopup_Show = function(which)
+	env.StaticPopup_Show = function(which, ...)
 		local dialog = game:frame()
+		dialog.question = (env.StaticPopupDialogs[which].text or ""):format(...)
 		dialog.which, dialog.editBox, dialog.wideEditBox = which, game:frame(nil, dialog), game:frame(nil, dialog)
 		game.dialog = dialog
 		local onShow = env.StaticPopupDialogs[which].OnShow
@@ -591,6 +592,17 @@ function Game:accept(text)
 	dialog.wideEditBox:SetText(text)
 	dialog.editBox:SetText(text)
 	self.env.StaticPopupDialogs[dialog.which].OnAccept(dialog)
+end
+
+-- "Apply template" and yes to the question, if there is one; command is for /talented apply
+function Game:apply(command)
+	self.dialog = nil
+	if command then
+		self.talented.options.args.apply.set(nil, command)
+	else
+		self:choose("Actions", "Apply template")
+	end
+	if self.dialog then self:accept() end
 end
 
 function Game:import(url)

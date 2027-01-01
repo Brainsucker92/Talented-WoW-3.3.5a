@@ -42,6 +42,7 @@ L["Level %d"] = true
 L["%d/%d"] = true
 L["You have %d talent |4point:points; left"] = true
 L["Are you sure that you want to learn \"%s (%d/%d)\" ?"] = true
+L["Do you want to apply the template \"%s\" (%s)? This spends %d talent |4point:points;."] = true
 
 L["Switch to this Spec"] = true
 L["View Pet Spec"] = true

@@ -5,9 +5,9 @@ local L = LibStub("AceLocale-3.0"):GetLocale("Talented")
 -- Apply.lua
 --
 -- Learns all talents of a template at once. A template that can't be applied is
--- refused with the reason, and nothing happens. Otherwise a run begins: the points
--- go to the server, the window is locked, and the run ends with the answer or when
--- the window is closed. Every end passes through the same function, so none of them
+-- refused with the reason, and nothing happens. Otherwise the player is asked, if the
+-- option says so, and a run begins: the points go to the server, the window is
+-- locked, and the run ends with the answer or when the window is closed. Every end passes through the same function, so none of them
 -- leaves anything locked.
 --
 
@@ -15,8 +15,7 @@ do
 	local ipairs = ipairs
 	local FAILED = L["Error while applying talents! some of the request talents were not set!"]
 
-	-- ranks: a copy of the template at the start, learner: who gets the points,
-	-- name: that of the template
+	-- ranks: a copy of the template at the start, learner: who gets the points
 	local run
 
 	-- the points that are missing to have all the ranks
@@ -54,19 +53,60 @@ do
 		Talented:Print(message)
 	end
 
+	-- whether the ranks can be learned now; if not, the player hears why
+	local function check(ranks, learner)
+		local refusal = get_refusal(ranks, learner)
+		if refusal then
+			finish(refusal)
+		end
+		return not refusal
+	end
+
+	local function begin(ranks, learner)
+		run = {ranks = ranks, learner = learner}
+		Talented.MainWindow:Lock()
+		if not learner:LearnAll(ranks) then
+			finish(FAILED)
+		end
+	end
+
+	StaticPopupDialogs.TALENTED_CONFIRM_APPLY = {
+		text = "%s",
+		button1 = YES,
+		button2 = NO,
+		OnAccept = function(self)
+			-- the spec, the pet or the points may have changed since the question was asked
+			if not run and self.learner:IsActive() and check(self.ranks, self.learner) then
+				begin(self.ranks, self.learner)
+			end
+		end,
+		timeout = 0,
+		exclusive = 1,
+		whileDead = 1,
+		interruptCinematic = 1,
+		hideOnEscape = 1
+	}
+
+	local function ask(name, ranks, learner)
+		local owner = learner.pet and learner.name or Talented.Learned:Spec(learner.group).name
+		local dialog = StaticPopup_Show("TALENTED_CONFIRM_APPLY",
+			L['Do you want to apply the template "%s" (%s)? This spends %d talent |4point:points;.']:format(name, owner,
+				count_missing(ranks, learner)))
+		if dialog then
+			dialog.ranks, dialog.learner = ranks, learner
+		end
+	end
+
+	-- what is learned is the template as it is now, even if it is edited before the answer
 	function Talented:ApplyTemplate(template)
 		if run then return end
 		local learner = self.Learner.For(template)
-		local refusal = get_refusal(template, learner)
-		if refusal then
-			finish(refusal)
-			return
-		end
-
-		run = {ranks = self.Template.Copy(template), learner = learner, name = template.name}
-		self.MainWindow:Lock()
-		if not learner:LearnAll(run.ranks) then
-			finish(FAILED)
+		if not check(template, learner) then return end
+		local ranks = self.Template.Copy(template)
+		if self.db.profile.confirmlearn then
+			ask(template.name, ranks, learner)
+		else
+			begin(ranks, learner)
 		end
 	end
 
