@@ -96,6 +96,10 @@ do
 		local tier, req = Rules.Missing(template, tab, index)
 		addline(Trees.GetName(info), HIGHLIGHT_FONT_COLOR)
 		addline(TOOLTIP_TALENT_RANK:format(rank, ranks), HIGHLIGHT_FONT_COLOR)
+		local compared = view.compared
+		if compared and compared[tab][index] ~= rank then
+			addline(compared.name .. ": " .. TOOLTIP_TALENT_RANK:format(compared[tab][index], ranks), NORMAL_FONT_COLOR)
+		end
 		if req then
 			addline(TOOLTIP_TALENT_PREREQ:format(#tree[req].ranks, Trees.GetName(tree[req])), RED_FONT_COLOR)
 		end

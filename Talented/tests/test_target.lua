@@ -29,13 +29,13 @@ check.test("a new target shows its own points, not those of the old one", functi
 	game:build("Old", {{1, 1, 3}})
 	game:choose("Actions", "Set as target")
 	game:choose("Templates", "Primary")
-	check.eq({game:heading(), game:shownTarget(1, 1)}, {"Target: Old", 3})
+	check.eq({game:heading(), game:shownBeside(1, 1)}, {"Target: Old", 3})
 
 	game:build("New", {{2, 1, 2}})
 	game:choose("Actions", "Set as target")
 	game:choose("Templates", "Primary")
 	check.eq(game:heading(), "Target: New")
-	check.eq({old = game:shownTarget(1, 1), new = game:shownTarget(2, 1)}, {new = 2})
+	check.eq({old = game:shownBeside(1, 1), new = game:shownBeside(2, 1)}, {new = 2})
 end)
 
 check.test("a target that is edited shows the new points", function()
@@ -48,7 +48,7 @@ check.test("a target that is edited shows the new points", function()
 	game:edit()
 	game:click(1, 1)
 	game:choose("Templates", "Primary")
-	check.eq(game:shownTarget(1, 1), 2)
+	check.eq(game:shownBeside(1, 1), 2)
 end)
 
 check.test("a template keeps being the target under a new name, for every character", function()
@@ -56,7 +56,7 @@ check.test("a template keeps being the target under a new name, for every charac
 	game:choose("Templates", "WARRIOR", "Goal")
 	game:rename("Aim")
 	game:choose("Templates", "Primary")
-	check.eq({game:heading(), game:shownTarget(1, 1)}, {"Target: Aim", 3})
+	check.eq({game:heading(), game:shownBeside(1, 1)}, {"Target: Aim", 3})
 	check.eq(targets(game:logout(), "Other"), {"Aim"})
 end)
 
@@ -67,7 +67,7 @@ check.test("a target that was deleted is forgotten, for every spec and every cha
 	game:choose("Templates", "WARRIOR", "Goal")
 	game:choose("Actions", "Delete template")
 	game:choose("Templates", "Primary")
-	check.eq({game:heading(), game:shownTarget(1, 1)}, {"Primary"})
+	check.eq({game:heading(), game:shownBeside(1, 1)}, {"Primary"})
 	-- a new one of the same name is something else
 	game:build("Goal", {{1, 1, 2}})
 	game:choose("Templates", "Primary")
@@ -109,11 +109,11 @@ check.test("a hunter with a target for both the character and the pet can open a
 	game:choose("Actions", "Set as target")
 	game:choose("Templates", "Primary")
 	game:choose("Templates", "View Pet Spec")
-	check.eq(game:shownTarget(1, 1), 2)
+	check.eq(game:shownBeside(1, 1), 2)
 	wow.limit(function() game:choose("Templates", "HUNTER", "Bow") end)
 	check.eq(game:shown(1), 5)
 	game:choose("Templates", "Primary")
-	check.eq({game:heading(), game:shownTarget(1, 1)}, {"Target: Bow", 5})
+	check.eq({game:heading(), game:shownBeside(1, 1)}, {"Target: Bow", 5})
 end)
 
 check.test("after a change to a pet with a shorter tree its talents can be sent and are counted right", function()
@@ -137,15 +137,15 @@ check.test("two pets of one name but another kind have a target each", function(
 	game:build("Wolf", {{1, 1, 2}}, "Cunning")
 	game:choose("Actions", "Set as target")
 	game:choose("Templates", "View Pet Spec")
-	check.eq(game:shownTarget(1, 1), 2)
+	check.eq(game:shownBeside(1, 1), 2)
 	game:callPet{class = "Tenacity", free = 16}
-	check.eq(game:shownTarget(1, 1), nil)
+	check.eq(game:shownBeside(1, 1), nil)
 	game:build("Bear", {{1, 1, 1}}, "Tenacity")
 	game:choose("Actions", "Set as target")
 	game:choose("Templates", "View Pet Spec")
-	check.eq(game:shownTarget(1, 1), 1)
+	check.eq(game:shownBeside(1, 1), 1)
 	game:callPet{class = "Cunning", free = 16}
-	check.eq(game:shownTarget(1, 1), 2)
+	check.eq(game:shownBeside(1, 1), 2)
 	check.eq(targets(game:logout(), "Tester"), {["Cunning:Rex"] = "Wolf", ["Tenacity:Rex"] = "Bear"})
 end)
 
@@ -157,7 +157,7 @@ check.test("the target of a pet from the time when only its name was saved is st
 	game = wow.new{class = "HUNTER", saved = saved, pet = {class = "Cunning", free = 16}}
 	game:openTalents()
 	game:choose("Templates", "View Pet Spec")
-	check.eq(game:shownTarget(1, 1), 2)
+	check.eq(game:shownBeside(1, 1), 2)
 	check.eq(targets(game:logout(), "Tester"), {["Cunning:Rex"] = "Wolf"})
 end)
 
@@ -185,5 +185,5 @@ check.test("a menu for the pet that is still open when the pet goes does nothing
 	set.func()
 	game:callPet(pet)
 	game:choose("Templates", "View Pet Spec")
-	check.eq(game:shownTarget(1, 1), 1)
+	check.eq(game:shownBeside(1, 1), 1)
 end)

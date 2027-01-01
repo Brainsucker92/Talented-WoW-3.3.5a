@@ -4,8 +4,9 @@ local L = LibStub("AceLocale-3.0"):GetLocale("Talented")
 -------------------------------------------------------------------------------
 -- Display.lua
 --
--- Decides what a window shows of a template in a mode ("edit" or "view"), and what
--- a click does there. Nothing is painted here, that is done in View.lua.
+-- Decides what a window shows of a template in a mode ("edit" or "view"), perhaps
+-- compared with another one, and what a click does there. Nothing is painted here,
+-- that is done in View.lua.
 --
 
 do
@@ -39,22 +40,27 @@ do
 	--     color
 	--     rank   nothing if the talent is not open
 	--     arrow  the color of the arrow that leads to it, if there is one
-	--     target, target_color   the rank in the target and how far that is reached
+	--     beside, beside_color   a second rank: that of the target and how far it is
+	--                            reached, or that of the compared template if it differs
 	-- points, points_color   how many are spent
 	-- left       how many the learner still has
 	-- name       if it can be changed, otherwise heading
 	-- checkbox   label and tooltip of the switch between the modes, if there is a choice
 	-- editing    whether it is on
 	-- activate   the number of the spec that can be activated
-	function Talented:GetDisplay(template, mode)
+	-- compared   name of the compared template and how many talents differ from it
+	-- compared is a template of the same class; as long as there is one, the target has
+	-- to wait
+	function Talented:GetDisplay(template, mode, compared)
 		local class, editing = template.class, mode == "edit"
 		local allowed = self:GetAllowed(template)
 		-- whether it shows the talents of the player's own character or pet
 		local own = template.kind == "spec" or template.kind == "pet"
-		local target = own and self.Targets:Get(template) or nil
+		local target = own and not compared and self.Targets:Get(template) or nil
 		local build = self.Rules.Check(template)
 		local total = build.total
 		local at_cap = is_at_cap(class, total)
+		local differences = 0
 
 		local trees = {}
 		for tab, tree in ipairs(self.Trees.Of(class)) do
@@ -71,10 +77,17 @@ do
 				if talent.req then
 					shown.arrow = color == "green" and not editing and "gold" or color
 				end
-				local wanted = target and target[tab][index] or 0
-				if target and (wanted > 0 or rank > 0) then
-					shown.target = wanted
-					shown.target_color = compare(rank, wanted, "blue", "gray", "red")
+				local other, beside = compared or target, false
+				local wanted = other and other[tab][index] or 0
+				if compared then
+					beside = wanted ~= rank
+					differences = differences + (beside and 1 or 0)
+				elseif target then
+					beside = wanted > 0 or rank > 0
+				end
+				if beside then
+					shown.beside = wanted
+					shown.beside_color = compare(rank, wanted, "blue", "gray", "red")
 				end
 				talents[index] = shown
 			end
@@ -94,7 +107,8 @@ do
 				or L["%d/%d"]:format(total, max_points),
 			points_color = compare(total, max_points, "green", "gold", "red"),
 			editing = editing,
-			activate = allowed.activate and template.talentGroup or nil
+			activate = allowed.activate and template.talentGroup or nil,
+			compared = compared and {name = compared.name, differences = differences}
 		}
 		if own and max_points ~= total then
 			display.left = max_points - total

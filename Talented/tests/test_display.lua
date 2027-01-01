@@ -88,7 +88,7 @@ check.test("the target stands beside the talents, with how far it is reached", f
 	local display = T:GetDisplay(spec, "view")
 	local function shown(tab, index)
 		local talent = display.trees[tab].talents[index]
-		return {talent.target or "-", talent.target_color or "-"}
+		return {talent.beside or "-", talent.beside_color or "-"}
 	end
 	check.eq({shown(1, 1), shown(2, 1), shown(3, 1), shown(1, 2)}, {{2, "blue"}, {1, "gray"}, {0, "red"}, {"-", "-"}})
 	check.eq(display.heading, "Target: Goal")

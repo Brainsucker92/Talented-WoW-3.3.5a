@@ -10,7 +10,7 @@ local L = LibStub("AceLocale-3.0"):GetLocale("Talented")
 --
 
 do
-	local ipairs = ipairs
+	local pairs, ipairs = pairs, ipairs
 
 	local Menus = {}
 	Talented.Menus = Menus
@@ -71,6 +71,42 @@ do
 		return a.text < b.text
 	end
 
+	-- The saved templates of a class and below them the standard ones. make gets a
+	-- template, its name and its color and returns the line for it, or nothing to leave
+	-- it out.
+	local function list_class(class, make)
+		local list, color = {}, get_color(class)
+		for name, template in Talented.Saved:Each() do
+			if template.class == class then
+				list[#list + 1] = make(template, name, color)
+			end
+		end
+		table.sort(list, by_text)
+		local standard = Talented.Standard:Of(class)
+		if #standard > 0 then
+			if #list > 0 then
+				list[#list + 1] = separator()
+			end
+			list[#list + 1] = {text = L["Standard templates"], isTitle = true, notCheckable = true}
+			for _, template in ipairs(standard) do
+				list[#list + 1] = make(template, template.name, color)
+			end
+		end
+		return list
+	end
+
+	-- the inspected players, of one class or of all
+	local function list_inspected(class, make)
+		local list = {}
+		for name, template in Talented.Learned:EachInspected() do
+			if not class or template.class == class then
+				list[#list + 1] = make(template, name, get_color(template.class))
+			end
+		end
+		table.sort(list, by_text)
+		return list
+	end
+
 	-- all templates that can be shown
 	function Menus.Templates()
 		local Learned, menu = Talented.Learned, {}
@@ -89,26 +125,8 @@ do
 		end
 		menu[#menu + 1] = separator()
 
-		local lists = {}
 		for _, class in ipairs(CLASSES) do
-			lists[class] = {}
-		end
-		for name, template in Talented.Saved:Each() do
-			local list = lists[template.class]
-			list[#list + 1] = describe(template, name, get_color(template.class))
-		end
-		for _, class in ipairs(CLASSES) do
-			local list, standard = lists[class], Talented.Standard:Of(class)
-			table.sort(list, by_text)
-			if #standard > 0 then
-				if #list > 0 then
-					list[#list + 1] = separator()
-				end
-				list[#list + 1] = {text = L["Standard templates"], isTitle = true, notCheckable = true}
-				for _, template in ipairs(standard) do
-					list[#list + 1] = describe(template, template.name, get_color(class))
-				end
-			end
+			local list = list_class(class, describe)
 			menu[#menu + 1] = {
 				text = class_names[class],
 				colorCode = #list > 0 and get_color(class) or nil,
@@ -119,17 +137,57 @@ do
 		end
 		menu[#menu + 1] = separator()
 
-		local list = {}
-		for name, template in Learned:EachInspected() do
-			list[#list + 1] = describe(template, name, get_color(template.class))
-		end
-		table.sort(list, by_text)
+		local list = list_inspected(nil, describe)
 		menu[#menu + 1] = {
 			text = L["Inspected Characters"],
 			disabled = #list == 0,
 			hasArrow = true,
 			menuList = list
 		}
+		return menu
+	end
+
+	-- a second click on the compared template ends the comparison
+	local function compare(_, template)
+		local MainWindow = Talented.MainWindow
+		MainWindow:Compare(template ~= MainWindow:GetCompared() and template or nil)
+		Menus.Close()
+	end
+
+	-- all templates that the shown one can be compared with: the others of its class
+	local function list_comparable(shown)
+		local Learned, class, compared = Talented.Learned, shown.class, Talented.MainWindow:GetCompared()
+		local function make(template, name, color)
+			if template ~= shown then
+				local line = describe(template, name, color)
+				line.func, line.checked = compare, template == compared
+				return line
+			end
+		end
+
+		local menu = {}
+		local function add(list, title)
+			if #list == 0 then return end
+			if #menu > 0 then
+				menu[#menu + 1] = separator()
+			end
+			if title then
+				menu[#menu + 1] = {text = title, isTitle = true, notCheckable = true}
+			end
+			for _, line in ipairs(list) do
+				menu[#menu + 1] = line
+			end
+		end
+
+		local learned = {}
+		for _, template in pairs{Learned:Spec(1), Learned:Spec(2), Learned:Pet()} do
+			if template.class == class then
+				learned[#learned + 1] = make(template, template.name)
+			end
+		end
+		add(learned)
+		add(list_class(class, make))
+		add(list_inspected(class, make), L["Inspected Characters"])
 		return menu
 	end
 
@@ -212,6 +270,8 @@ do
 			end
 		}
 
+		local comparable = list_comparable(template)
+
 		local sites = {}
 		for index, site in ipairs(Talented.Links.SITES) do
 			sites[index] = {
@@ -250,6 +310,7 @@ do
 				func = function() Talented:OpenTemplate(Talented:CopyTemplate(template)) end
 			},
 			target,
+			{text = L["Compare with"], disabled = #comparable == 0, hasArrow = true, menuList = comparable},
 			separator(),
 			{
 				text = L["Import template ..."],

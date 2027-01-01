@@ -53,9 +53,9 @@ check.test("a spec with a target allows to clear it, and only its own", function
 	check.eq(allowed(game, game.talented.Learned:Spec(2)), "activate")
 	check.eq(allowed(game, game.talented.Learned:Pet()), "learn")
 	game:choose("Templates", "Primary")
-	check.eq(game:shownTarget(1, 1), 2)
+	check.eq(game:shownBeside(1, 1), 2)
 	game:choose("Actions", "Clear target")
-	check.eq({game:heading(), game:shownTarget(1, 1)}, {"Primary"})
+	check.eq({game:heading(), game:shownBeside(1, 1)}, {"Primary"})
 	check.eq(allowed(game, game.talented.Learned:Spec(1)), "learn")
 end)
 
@@ -184,11 +184,11 @@ check.test("the shown target follows a change of the pet", function()
 	game:build("Wolf", {{1, 1, 2}}, "Cunning")
 	game:choose("Actions", "Set as target")
 	game:choose("Templates", "View Pet Spec")
-	check.eq(game:shownTarget(1, 1), 2)
+	check.eq(game:shownBeside(1, 1), 2)
 	game:callPet{class = "Cunning", name = "Fang", free = 16}
-	check.eq(game:shownTarget(1, 1), nil)
+	check.eq(game:shownBeside(1, 1), nil)
 	game:callPet{class = "Cunning", name = "Rex", free = 16}
-	check.eq(game:shownTarget(1, 1), 2)
+	check.eq(game:shownBeside(1, 1), 2)
 end)
 
 -- The tabs beside the window

@@ -42,7 +42,13 @@ _Avoid_: invalid template (that one can be read, but breaks the talent rules)
 The **Saved Template** or **Standard Template** whose ranks stand beside the talents of a **Spec** or of a pet, as the build to
 work towards. Under a new name it stays the target, a deleted one is none any more. A pet is known by
 its name and its talent tree.
-_Avoid_: goal, compared template
+_Avoid_: goal, compared template (that is the one of a **Comparison**)
+
+**Comparison**:
+Looking at the **Template** in the **Main Window** beside another one of its class, the compared
+template: each talent that differs shows the rank it has there. It is not saved and hides the **Target**
+as long as it lasts. It goes on when another template of the class is opened.
+_Avoid_: difference (that is a single talent with another rank)
 
 **Twins**:
 Two pet talents that share one square, such as Dash and Dive. A pet has only one of them, and points

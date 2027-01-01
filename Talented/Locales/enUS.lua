@@ -54,6 +54,9 @@ L["Copy template"] = true
 L["Delete template"] = true
 L["Set as target"] = true
 L["Clear target"] = true
+L["Compare with"] = true
+L["Stop comparing"] = true
+L["%d |4difference:differences; from %s"] = true
 
 L["Sorry, I can't apply this template because you don't have enough talent points available (need %d)!"] = true
 L["Sorry, I can't apply this template because it doesn't match your pet's class!"] = true

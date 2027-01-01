@@ -571,11 +571,17 @@ function Game:pressAlt(down)
 	self:fire("MODIFIER_STATE_CHANGED", "LALT", down and 1 or 0)
 end
 
--- the numbers the window shows: the points in a tree, or the rank of the target beside a talent
+-- the numbers the window shows: the points in a tree, or the rank of the target
+-- or of the compared template beside a talent
 function Game:shown(tab) return tonumber(self:view():GetUIElement(tab).name:GetText():match("%((%d+)%)")) end
-function Game:shownTarget(tab, index)
-	local target = self:view():GetUIElement(tab, index).target
-	return target and target:IsShown() and target:GetText() or nil
+function Game:shownBeside(tab, index)
+	local beside = self:view():GetUIElement(tab, index).beside
+	return beside and beside:IsShown() and beside:GetText() or nil
+end
+-- what the line above the talents says about the comparison, nothing if there is none
+function Game:comparison()
+	local line = self.env.TalentedFrame.compared
+	return line:IsShown() and line.text:GetText() or nil
 end
 function Game:heading() return self.env.TalentedFrame.targetname:GetText() end
 

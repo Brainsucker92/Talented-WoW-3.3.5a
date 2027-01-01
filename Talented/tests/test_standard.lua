@@ -142,12 +142,12 @@ check.test("a standard template can be the target, also after the next login", f
 	game.talented:OpenTemplate(tank)
 	game:choose("Actions", "Set as target")
 	game:choose("Templates", "Primary")
-	check.eq({game:heading(), game:shownTarget(3, 2)}, {"Target: PvE Tank: Protection", tank[3][2]})
+	check.eq({game:heading(), game:shownBeside(3, 2)}, {"Target: PvE Tank: Protection", tank[3][2]})
 	local saved = game:logout()
 	check.eq(targets(saved), {{class = "WARRIOR", standard = "PvE Tank: Protection"}})
 
 	game = warrior{free = {71}, saved = saved}
-	check.eq({game:heading(), game:shownTarget(3, 2)}, {"Target: PvE Tank: Protection", tank[3][2]})
+	check.eq({game:heading(), game:shownBeside(3, 2)}, {"Target: PvE Tank: Protection", tank[3][2]})
 	game:choose("Actions", "Clear target")
 	check.eq({game:heading(), targets(game:logout())}, {"Primary", {}})
 end)

@@ -43,7 +43,7 @@ check.test("a target can be looked at in the second window", function()
 	game:choose("Templates", "WARRIOR", "B")
 	game.talented:LayoutViews()
 	game:choose("Templates", "Primary")
-	check.eq(game:shownTarget(1, 1), 3)
+	check.eq(game:shownBeside(1, 1), 3)
 end)
 
 check.test("templates of both windows are saved at logout", function()

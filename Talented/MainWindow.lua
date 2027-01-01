@@ -220,6 +220,28 @@ do
 		b:SetFrameLevel(parent:GetFrameLevel() + 2)
 		parent.bactivate = b
 
+		-- a line of its own right above the talents
+		do
+			local f = CreateFrame("Frame", nil, parent)
+			f:SetHeight(ROW)
+			local close = CreateFrame("Button", nil, f)
+			close:SetSize(24, 24)
+			close:SetPoint("RIGHT")
+			close:SetNormalTexture("Interface\\Buttons\\UI-Panel-MinimizeButton-Up")
+			close:SetPushedTexture("Interface\\Buttons\\UI-Panel-MinimizeButton-Down")
+			close:SetHighlightTexture("Interface\\Buttons\\UI-Panel-MinimizeButton-Highlight", "ADD")
+			close:SetScript("OnClick", function() MainWindow:Compare() end)
+			Window.AddTooltip(close, L["Stop comparing"])
+			f.close = close
+			local text = f:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+			text:SetJustifyH("LEFT")
+			text:SetHeight(13) -- a long name is cut off
+			text:SetPoint("LEFT", 10, 0)
+			text:SetPoint("RIGHT", close, "LEFT")
+			f.text = text
+			parent.compared = f
+		end
+
 		parent.tabs = Talented.SpecTabs.New(parent)
 		lockable[#lockable + 1] = parent.close
 	end
@@ -227,9 +249,9 @@ do
 	-- For the view: what it does not know about the window around its talents.
 	local Controls = {}
 
-	-- Puts everything where it belongs with that many trees. Returns the space that
-	-- is needed above and below the talents.
-	function Controls.Arrange(self, trees)
+	-- Puts everything where it belongs with that many trees, and while templates are
+	-- compared. Returns the space that is needed above and below the talents.
+	function Controls.Arrange(self, trees, comparing)
 		local bglyphs, editname, targetname, points = self.bglyphs, self.editname, self.targetname, self.points
 		bglyphs:ClearAllPoints()
 		editname:ClearAllPoints()
@@ -251,7 +273,11 @@ do
 			targetname:SetPoint("LEFT", bglyphs, "RIGHT", 14, 0)
 			points:SetPoint("TOPRIGHT", self, "TOPRIGHT", -40, -6)
 		end
-		return (4 - trees) * ROW, Talented.db.profile.add_bottom_offset and ROW or 0
+		local above = (4 - trees) * ROW
+		self.compared:ClearAllPoints()
+		self.compared:SetPoint("TOPLEFT", 4, -above - 3)
+		self.compared:SetPoint("TOPRIGHT", -4, -above - 3)
+		return above + (comparing and ROW or 0), Talented.db.profile.add_bottom_offset and ROW or 0
 	end
 
 	-- see Talented:GetDisplay
@@ -283,6 +309,12 @@ do
 			checkbox.tooltip = display.checkbox.tooltip
 		end
 		checkbox:SetChecked(display.editing)
+
+		local compared = display.compared
+		show(self.compared, compared)
+		if compared then
+			self.compared.text:SetFormattedText(L["%d |4difference:differences; from %s"], compared.differences, compared.name)
+		end
 
 		show(self.bactivate, display.activate)
 		self.bactivate.talentGroup = display.activate
@@ -338,6 +370,16 @@ do
 			view:SetTemplate(template)
 		end
 		self:ResetMode()
+	end
+
+	-- the template the shown one is compared with, if there is one
+	function MainWindow:GetCompared()
+		return view and view.compared
+	end
+
+	-- with a template of the same class, or with none any more
+	function MainWindow:Compare(template)
+		view:Compare(template)
 	end
 
 	-- back to what the option "Always edit" says

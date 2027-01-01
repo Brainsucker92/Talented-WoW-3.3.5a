@@ -3,6 +3,14 @@
 This is an altered version of Talented v2.4.6c by Jerry. It is not the original
 addon.
 
+## Unreleased
+
+- Templates can be compared: "Compare with" in the "Actions" menu sets any other
+  template of the class beside the shown one, also your own talents, a standard
+  template or an inspected player. Each talent that differs shows the other rank,
+  blue if the other template has more points in it and red if it has fewer. A line
+  above the talents tells how many differ.
+
 ## v2.5.0 (2027-01-01)
 
 - Talented comes with 45 standard templates: the usual level 80 builds for every

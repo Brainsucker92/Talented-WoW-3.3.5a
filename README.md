@@ -15,6 +15,8 @@ learned and lets you plan builds that you can learn later.
 - **Apply:** learn all talents of a template at once.
 - **Targets:** show the ranks of a template next to your talents while you
   level.
+- **Compare:** see in which talents two templates differ, also with your own
+  talents or those of an inspected player.
 - **Inspect:** look at another player's talents and save them as a template.
 - **Sharing:** send a template to another player who uses Talented.
 - **Glyphs:** the glyph window is included, no separate addon needed.

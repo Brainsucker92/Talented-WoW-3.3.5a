@@ -4,11 +4,11 @@ local L = LibStub("AceLocale-3.0"):GetLocale("Talented")
 -------------------------------------------------------------------------------
 -- View.lua
 --
--- A window with the talents of a template. Each view knows its template and its
--- mode ("edit" or "view"), nobody else keeps them. What is shown is decided in
--- Display.lua; here the talents, their trees and lines are built, laid out and
--- painted, and nobody else touches them. What else stands in the main window is up
--- to MainWindow.lua.
+-- A window with the talents of a template. Each view knows its template, its mode
+-- ("edit" or "view") and the template it is compared with, nobody else keeps them.
+-- What is shown is decided in Display.lua; here the talents, their trees and lines
+-- are built, laid out and painted, and nobody else touches them. What else stands in
+-- the main window is up to MainWindow.lua.
 --
 
 do
@@ -261,7 +261,7 @@ do
 	-- A new window, still hidden, with place for the talents of a template; the
 	-- profile knows it by its name. controls are what else stands in it, nothing for a
 	-- window that has only talents:
-	--   Arrange(frame, trees)             puts them where they belong with that many
+	--   Arrange(frame, trees, comparing)  puts them where they belong with that many
 	--                                     trees, returns the space above and below
 	--   Paint(frame, template, display)   see Talented:GetDisplay
 	function View.New(name, controls)
@@ -297,7 +297,7 @@ do
 		RecalcLayout(Talented.db.profile.offset)
 		local top_offset, bottom_offset = LAYOUT_BASE_X, LAYOUT_BASE_X
 		if self.controls then
-			local above, below = self.controls.Arrange(self.frame, #talents)
+			local above, below = self.controls.Arrange(self.frame, #talents, self.compared ~= nil)
 			top_offset, bottom_offset = top_offset + above, bottom_offset + below
 		end
 		local first_tree = talents[1]
@@ -364,27 +364,31 @@ do
 		end
 
 		-- without controls nothing would tell what the number means
-		if talent.target and self.controls then
-			button.target = button.target or make_rank(button, "TOPRIGHT")
-			local target, target_color = button.target, COLORS[talent.target_color]
-			target:Show()
-			target.texture:Show()
-			target:SetText(talent.target)
-			target:SetVertexColor(target_color.r, target_color.g, target_color.b)
-		elseif button.target then
-			button.target:Hide()
-			button.target.texture:Hide()
+		if talent.beside and self.controls then
+			button.beside = button.beside or make_rank(button, "TOPRIGHT")
+			local beside, beside_color = button.beside, COLORS[talent.beside_color]
+			beside:Show()
+			beside.texture:Show()
+			beside:SetText(talent.beside)
+			beside:SetVertexColor(beside_color.r, beside_color.g, beside_color.b)
+		elseif button.beside then
+			button.beside:Hide()
+			button.beside.texture:Hide()
 		end
 	end
 
 	-- paints the template as it is now
 	function View:Update()
-		local template = self.template
+		local template, compared = self.template, self.compared
 		if not template then return end
+		if compared and (compared == template or compared.class ~= template.class) then
+			self:Compare() -- there is nothing to compare any more
+			return
+		end
 		if self.class ~= template.class then
 			lay_out(self, template.class)
 		end
-		local display = Talented:GetDisplay(template, self.mode)
+		local display = Talented:GetDisplay(template, self.mode, compared)
 		for tab, tree in ipairs(display.trees) do
 			for index, talent in pairs(tree.talents) do
 				paint_talent(self, tab, index, talent)
@@ -406,6 +410,14 @@ do
 
 	function View:SetMode(mode)
 		self.mode = mode
+		self:Update()
+	end
+
+	-- Shows how the template differs from another one of its class, or no longer. That
+	-- goes on with other templates, until one comes that can't be compared.
+	function View:Compare(template)
+		self.compared = template
+		self.class = nil -- the controls may need another space now
 		self:Update()
 	end
 
@@ -440,11 +452,11 @@ do
 		Talented:UpdateViews(template)
 	end
 
-	-- The template has changed: paints it in every window that shows it. Without a
-	-- template all windows are painted.
+	-- The template has changed: paints every window that shows it or something of it.
+	-- Without a template all windows are painted.
 	function Talented:UpdateViews(template)
 		for _, view in ipairs(views) do
-			if not template or view.template == template then
+			if not template or view.template == template or view.compared == template then
 				view:Update()
 			end
 		end
