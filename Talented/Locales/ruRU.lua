@@ -40,6 +40,7 @@ L["Actions"] = "Действия"
 L["You can edit the name of the template here. You must press the Enter key to save your changes."] = "Здесь вы можете изменить название шаблона. Для сохранения изменений нажмите Enter."
 
 L["Remove all talent points from this tree."] = "Удалить все очки талантов из этой ветки."
+L["Take back the last change"] = "Отменить последнее изменение"
 L["%s (%d)"] = "%s (%d)"
 L["Level %d"] = "Уровень %d"
 L["%d/%d"] = "%d/%d"

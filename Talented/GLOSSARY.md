@@ -68,6 +68,11 @@ What a **Template** shows: the talents of a **Spec** or of a pet, a **Saved Temp
 Template** or an **Inspected Template**. The kind decides what the player may do with it.
 _Avoid_: type, status
 
+**Edit**:
+Change the ranks of a **Template** that was not learned. It costs nothing, and the player can take it back
+step by step until the end of the session.
+_Avoid_: learn
+
 **Learn**:
 Spend a real point on a talent of the active **Spec** or of the pet. It can't be taken back in the
 window.

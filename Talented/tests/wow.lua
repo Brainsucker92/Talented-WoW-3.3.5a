@@ -546,6 +546,13 @@ function Game:editing() return self.env.TalentedFrame.checkbox:GetChecked() == 1
 
 function Game:click(tab, index, button) self:press(self:view():GetUIElement(tab, index), button) end
 
+-- the button that takes the last change back: whether it is there, and a click on it
+function Game:mayUndo() return self.env.TalentedFrame.bundo:IsShown() end
+function Game:undo()
+	assert(self:mayUndo(), "there is nothing to take back")
+	self:press(self.env.TalentedFrame.bundo)
+end
+
 -- drags a window there; whether it could be dragged
 function Game:drag(frame, anchor, x, y)
 	if not frame:GetScript("OnMouseDown") then return false end

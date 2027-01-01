@@ -37,6 +37,7 @@ L["Actions"] = "Aktionen"
 L["You can edit the name of the template here. You must press the Enter key to save your changes."] = "Du kannst den Namen der Vorlage hier ändern. Du musst Enter/Return drücken um Namensänderungen zu speichern."
 
 L["Remove all talent points from this tree."] = "Alle Talentpunkte aus diesem Baum entfernen."
+L["Take back the last change"] = "Letzte Änderung rückgängig machen"
 L["%s (%d)"] = "%s (%d)"
 L["Level %d"] = "Level %d"
 L["%d/%d"] = "%d/%d"

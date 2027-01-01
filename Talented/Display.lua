@@ -47,6 +47,7 @@ do
 	-- name       if it can be changed, otherwise heading
 	-- checkbox   label and tooltip of the switch between the modes, if there is a choice
 	-- editing    whether it is on
+	-- undo       whether the last change can be taken back now
 	-- activate   the number of the spec that can be activated
 	-- compared   name of the compared template and how many talents differ from it
 	-- compared is a template of the same class; as long as there is one, the target has
@@ -107,6 +108,7 @@ do
 				or L["%d/%d"]:format(total, max_points),
 			points_color = compare(total, max_points, "green", "gold", "red"),
 			editing = editing,
+			undo = editing and allowed.edit and self.Edits.CanUndo(template) or false,
 			activate = allowed.activate and template.talentGroup or nil,
 			compared = compared and {name = compared.name, differences = differences}
 		}

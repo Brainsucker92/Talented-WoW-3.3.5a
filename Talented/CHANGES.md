@@ -10,6 +10,9 @@ addon.
   template or an inspected player. Each talent that differs shows the other rank,
   blue if the other template has more points in it and red if it has fewer. A line
   above the talents tells how many differ.
+- While you edit a template, a button in the lower right corner takes back your last
+  change, also an emptied tree. Each click goes one step further back. The steps are
+  kept until you log out or reload the interface.
 - `/talented apply NAME` knows the standard templates of your class too.
 - "Apply template" asks before it spends the points, with the template, the spec and
   the number of points. Without "Confirm Learning" there is no question, as for

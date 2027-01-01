@@ -50,6 +50,7 @@ Learner.lua
 LearnedTemplates.lua
 Targets.lua
 Allowed.lua
+Edits.lua
 Apply.lua
 Display.lua
 Tooltip.lua

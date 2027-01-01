@@ -37,6 +37,7 @@ L["Actions"] = true
 L["You can edit the name of the template here. You must press the Enter key to save your changes."] = true
 
 L["Remove all talent points from this tree."] = true
+L["Take back the last change"] = true
 L["%s (%d)"] = true
 L["Level %d"] = true
 L["%d/%d"] = true

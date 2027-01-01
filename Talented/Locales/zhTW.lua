@@ -37,6 +37,7 @@ L["Actions"] = "操作"
 L["You can edit the name of the template here. You must press the Enter key to save your changes."] = "在這裡輸入範本的名稱。按回車鍵確認改動"
 
 L["Remove all talent points from this tree."] = "從該天賦系中移除所有點數"
+L["Take back the last change"] = "復原上一次變更"
 L["%s (%d)"] = "%s (%d)"
 L["Level %d"] = "等級%d"
 L["%d/%d"] = "%d/%d"

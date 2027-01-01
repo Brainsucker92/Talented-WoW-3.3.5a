@@ -202,6 +202,18 @@ do
 		Window.AddTooltip(cb)
 		cb:SetPoint("BOTTOMLEFT", parent, "BOTTOMLEFT", 14, 8)
 
+		-- in the corner where only learned talents have a text
+		b = CreateFrame("Button", nil, parent)
+		b:SetSize(26, 26)
+		b:SetPoint("BOTTOMRIGHT", -10, 3)
+		b:SetNormalTexture("Interface\\Buttons\\UI-RotationLeft-Button-Up")
+		b:SetPushedTexture("Interface\\Buttons\\UI-RotationLeft-Button-Down")
+		b:SetHighlightTexture("Interface\\Buttons\\ButtonHilight-Round", "ADD")
+		b:SetScript("OnClick", function() view:Undo() end)
+		b:SetFrameLevel(parent:GetFrameLevel() + 2)
+		Window.AddTooltip(b, L["Take back the last change"])
+		parent.bundo = b
+
 		local points = parent:CreateFontString(nil, "OVERLAY", "GameFontNormal")
 		points:SetJustifyH("RIGHT")
 		points:SetSize(80, 14)
@@ -309,6 +321,8 @@ do
 			checkbox.tooltip = display.checkbox.tooltip
 		end
 		checkbox:SetChecked(display.editing)
+
+		show(self.bundo, display.undo)
 
 		local compared = display.compared
 		show(self.compared, compared)

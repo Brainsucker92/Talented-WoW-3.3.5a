@@ -37,6 +37,7 @@ L["Actions"] = "동작"
 L["You can edit the name of the template here. You must press the Enter key to save your changes."] = "이 템플릿의 이름을 편집할 수 있습니다. 변경 값을 저장하려면 엔터키를 누르십시오."
 
 L["Remove all talent points from this tree."] = "본 트리의 모든 특성 포인트를 제거합니다."
+L["Take back the last change"] = "마지막 변경 취소"
 L["%s (%d)"] = "%s (%d)"
 L["Level %d"] = "%d 레벨"
 L["%d/%d"] = "%d/%d"

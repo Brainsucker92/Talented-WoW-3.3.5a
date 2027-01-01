@@ -438,7 +438,7 @@ do
 		if click == "learn" or click == "try" then
 			Talented:LearnTalent(template, tab, index)
 		elseif click then
-			template[tab][index] = template[tab][index] + (click == "add" and 1 or -1)
+			Talented.Edits.SetRank(template, tab, index, template[tab][index] + (click == "add" and 1 or -1))
 			Talented:UpdateViews(template)
 		end
 	end
@@ -446,9 +446,14 @@ do
 	function View:ClearTalentTab(tab)
 		local template = self.template
 		if not Talented:GetAllowed(template).edit then return end
-		for index in ipairs(template[tab]) do
-			template[tab][index] = 0
-		end
+		Talented.Edits.ClearTree(template, tab)
+		Talented:UpdateViews(template)
+	end
+
+	function View:Undo()
+		local template = self.template
+		if not Talented:GetAllowed(template).edit then return end
+		Talented.Edits.Undo(template)
 		Talented:UpdateViews(template)
 	end
 
