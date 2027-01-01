@@ -10,6 +10,13 @@ local function ranksOf(template)
 	return ranks
 end
 
+local function sorted(glyphs)
+	local list = {}
+	for _, spell in pairs(glyphs) do list[#list + 1] = spell end
+	table.sort(list)
+	return list
+end
+
 check.test("a link brings back the build it was made from, on every site", function()
 	math.randomseed(5)
 	local game = wow.new()
@@ -17,18 +24,20 @@ check.test("a link brings back the build it was made from, on every site", funct
 	for _, class in ipairs{"WARRIOR", "DEATHKNIGHT", "DRUID", "HUNTER"} do
 		for _, count in ipairs{1, 40, 71} do
 			local template = game:random(class, count)
-			template.class, template.name = class, class
+			template.class, template.name, template.glyphs = class, class, game:randomGlyphs(class)
 			for _, site in ipairs(SITES) do
 				local url = game.talented.Links.Write(template, site)
 				game:import(url)
 				check.eq(ranksOf(game:template("Imported")), ranksOf(template), site .. " " .. class)
+				-- Altervista knows none; which slot a glyph is in is not in a link
+				check.eq(sorted(game:template("Imported").glyphs), site == "Altervista" and {} or sorted(template.glyphs), url)
 				game:choose("Actions", "Delete template")
 			end
 		end
 	end
 	for _, class in ipairs{"Ferocity", "Cunning", "Tenacity"} do
 		local template = game:random(class, 16)
-		template.class, template.name = class, class
+		template.class, template.name, template.glyphs = class, class, {}
 		for _, site in ipairs(SITES) do
 			game:import(game.talented.Links.Write(template, site))
 			check.eq(ranksOf(game:template("Imported")), ranksOf(template), site .. " " .. class)
@@ -78,6 +87,28 @@ check.test("links as the talent calculators write them are read", function()
 		game:import(url)
 		check.eq(game.talented.Rules.Check(game:template("Imported")).points, points, url)
 	end
+end)
+
+-- The numbers of the glyphs are those of the calculators themselves: these links come from
+-- what https://wotlk.evowow.com/?talent shows for these items.
+check.test("glyphs in links have the numbers of the talent calculators", function()
+	local game = wow.new()
+	game:openTalents()
+	for url, glyphs in pairs{
+		-- Fireball (5), Molten Armor (17), Living Bomb (24), Slow Fall (4), Arcane Intellect (0)
+		["https://wotlk.evowow.com/?talent#o:ViLm0"] = {56368, 57925, 57924, 56382, nil, 63091},
+		-- only Raise Dead, a minor one
+		["https://www.wotlkdb.com/?talent#j:ZV"] = {nil, 60200},
+		-- what makes no sense is left out: twice the same one, a number that is too high
+		["https://truewow.org/talent-calculator#o:VVE"] = {56368},
+	} do
+		game:import(url)
+		local template = game:template("Imported")
+		for slot = 1, 6 do check.eq(template.glyphs[slot], glyphs[slot], url .. " " .. slot) end
+		game:choose("Actions", "Delete template")
+	end
+	game:import("https://wotlk.evowow.com/?talent#o:ViLm0")
+	check.eq(game.talented.Links.Write(game:template("Imported"), "TrueWoW"), "https://truewow.org/talent-calculator#o:ViLm0")
 end)
 
 check.test("spaces around a link do no harm", function()

@@ -91,6 +91,7 @@ L["URL:"] = "URL:"
 L["Talented has detected an incompatible change in the talent information that requires an update to Talented. Talented will now Disable itself and reload the user interface so that you can use the default interface."] = "Talented는 특성 정보가 호환되지 않고 변경되었음을 감지하여 Talented의 업데이트를 요구합니다. Talented는 스스로 사용을 중지시키고 기본 인터페이스를 사용할 수 있는 사용자 인터페이스로 다시 불러들입니다."
 L["WARNING: Talented has detected that its talent data is outdated. Talented will work fine for your class for this session but may have issue with other classes. You should update Talented if you can."] = "경고 : 오래된 특성 데이터를 Talented에서 발견했습니다. Talented가 일부 당신의 직업에 대해서는 잘 작동하지만, 다른 직업은 문제가 있을 수 있습니다. 가능하면 당신은 Talented를 업데이트 해야합니다."
 L["View glyphs of alternate Spec"] = "대체 특성의 문양 보기"
+L["Click on a slot to choose a glyph."] = "슬롯을 클릭하여 문양을 선택하세요."
 L[" (alt)"] = " (alt)"
 L["The template '%s' had inconsistencies and has been fixed. Please check it before applying."] = "'%s' 템플릿에 잘못된 부분이 있어 수정되었습니다. 적용하기 전 반드시 확인하십시오."
 

@@ -41,7 +41,9 @@ Locales\Locales.xml
 Talented.lua
 spelldata.lua
 tabdata.lua
+glyphdata.lua
 Trees.lua
+Glyphs.lua
 Template.lua
 SavedTemplates.lua
 StandardTemplates.lua
@@ -61,4 +63,4 @@ Links.lua
 Menus.lua
 SpecTabs.lua
 MainWindow.lua
-Glyphs.lua
+GlyphWindow.lua

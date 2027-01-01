@@ -1,9 +1,10 @@
 local Talented = _G.Talented
+local L = LibStub("AceLocale-3.0"):GetLocale("Talented")
 
 -------------------------------------------------------------------------------
 -- Tooltip.lua
 --
--- What the mouse shows over a talent, in whichever window. It knows the talent that
+-- What the mouse shows over a talent, in whichever window, and over a glyph. It knows the talent that
 -- is under the mouse, and as long as there is one it follows the Alt key itself.
 --
 
@@ -85,6 +86,12 @@ do
 		return description
 	end
 
+	-- only what the spell does
+	local function get_text(spell)
+		local text = get_description(spell)
+		return type(text) == "table" and text[#text].left or text
+	end
+
 	local function paint(view, tab, index)
 		local template, Trees, Rules = view.template, Talented.Trees, Talented.Rules
 		local tree = Trees.Of(template.class)[tab]
@@ -108,11 +115,7 @@ do
 		end
 		if IsAltKeyDown() then
 			for i = 1, ranks do
-				local tip = get_description(info.ranks[i])
-				if type(tip) == "table" then
-					tip = tip[#tip].left
-				end
-				addline(tip, i == rank and HIGHLIGHT_FONT_COLOR or NORMAL_FONT_COLOR, true)
+				addline(get_text(info.ranks[i]), i == rank and HIGHLIGHT_FONT_COLOR or NORMAL_FONT_COLOR, true)
 			end
 		else
 			if rank > 0 then
@@ -143,6 +146,33 @@ do
 			addline(left and TALENT_TOOLTIP_ADDPREVIEWPOINT or TALENT_TOOLTIP_REMOVEPREVIEWPOINT, GREEN_FONT_COLOR)
 		end
 		GameTooltip:Show()
+	end
+
+	-- what a glyph does, as one text
+	function Tooltip:GetText(spell)
+		return get_text(spell)
+	end
+
+	-- Adds to the tooltip what there is to say about a slot of the glyph window: its glyph
+	-- in the template (without one the client has said that already), and the glyph that is
+	-- missing there. display: see Talented:GetGlyphDisplay
+	function Tooltip:AddGlyph(template, slot, display)
+		local Glyphs = Talented.Glyphs
+		if template then
+			local spell = template.glyphs[slot]
+			addline(spell and Glyphs.GetName(spell) or GLYPH_EMPTY, HIGHLIGHT_FONT_COLOR)
+			addline(Glyphs.SLOTS[slot] == Glyphs.MAJOR and MAJOR_GLYPH or MINOR_GLYPH, GRAY_FONT_COLOR)
+			if spell then
+				addline(get_text(spell), NORMAL_FONT_COLOR, true)
+			end
+		end
+		local missing = display and display.missing[slot]
+		if missing then
+			addline(display.other.name .. ": " .. Glyphs.GetName(missing), RED_FONT_COLOR)
+		end
+		if template and display.edit then
+			addline(L["Click on a slot to choose a glyph."], GREEN_FONT_COLOR)
+		end
 	end
 
 	-- the talent under the mouse, nothing if there is none

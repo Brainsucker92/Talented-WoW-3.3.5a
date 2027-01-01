@@ -81,6 +81,7 @@ L["URL:"] = "URL :"
 L["Talented has detected an incompatible change in the talent information that requires an update to Talented. Talented will now Disable itself and reload the user interface so that you can use the default interface."] = true
 L["WARNING: Talented has detected that its talent data is outdated. Talented will work fine for your class for this session but may have issue with other classes. You should update Talented if you can."] = true
 L["View glyphs of alternate Spec"] = "Voir les glyphes de la spécialisation alternative"
+L["Click on a slot to choose a glyph."] = "Cliquez sur un emplacement pour choisir un glyphe."
 L["The template '%s' had inconsistencies and has been fixed. Please check it before applying."] = "Le template '%s' avait des incohérences qui ont été corrigées. Vérifiez-le avant d'appliquer."
 
 L["Lock frame"] = "Bloquer la fenêtre"

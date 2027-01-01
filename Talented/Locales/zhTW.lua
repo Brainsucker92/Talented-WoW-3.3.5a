@@ -91,6 +91,7 @@ L["URL:"] = "網頁連結:"
 L["Talented has detected an incompatible change in the talent information that requires an update to Talented. Talented will now Disable itself and reload the user interface so that you can use the default interface."] = "Talented已發現了不兼容的天賦資料變化而且需要更新, Talented現在將停用並重載用戶界面, 讓您可以使用預設的界面."
 L["WARNING: Talented has detected that its talent data is outdated. Talented will work fine for your class for this session but may have issue with other classes. You should update Talented if you can."] = "警告: Talented發現其天賦數據已經過時. Talented可能正常地運作於您目前的職業但與其他職業可能會發生問題. 請盡快更新Talented."
 L["View glyphs of alternate Spec"] = "查看另一套天賦的雕紋"
+L["Click on a slot to choose a glyph."] = "點擊一個插槽來選擇雕紋。"
 L[" (alt)"] = "(alt)"
 
 L["Lock frame"] = "鎖定框架"

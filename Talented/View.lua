@@ -465,6 +465,7 @@ do
 				view:Update()
 			end
 		end
+		self.GlyphWindow:Update()
 		self.Tooltip:Update()
 	end
 

@@ -6,8 +6,8 @@ be learned later. These are the words for what it does, independent of the names
 ## Language
 
 **Template**:
-A build with a name: the class and the rank of every one of its talents. The builds of characters and
-of hunter pets are both templates.
+A build with a name: the class, the rank of every one of its talents and its **Glyphs**. The builds of
+characters and of hunter pets are both templates.
 _Avoid_: spec (that is what a character has learned), talent set
 
 **Spec**:
@@ -51,6 +51,21 @@ template: each talent that differs shows the rank it has there. It is not saved 
 as long as it lasts. It goes on when another template of the class is opened.
 _Avoid_: difference (that is a single talent with another rank)
 
+**Glyphs**:
+Up to three major and three minor ones that belong to a **Template**, each of them once and only of its
+class; pets have none. For a **Spec** they are those that are really in its slots. Where the glyph sits
+does not matter when glyphs are compared.
+_Avoid_: glyph set (the client calls that of a **Spec** so)
+
+**Missing Glyph**:
+A glyph of the **Target**, or of the other template in a **Comparison**, that the shown template does not
+have. The glyph window names it at a slot where it could go.
+
+**Glyph Window**:
+The window with the six slots. It goes with the **Template** in the **Main Window**; alone it shows the
+glyphs of a **Spec**. Real glyphs are put in and taken out here as in the game itself, those of other
+templates are only chosen.
+
 **Twins**:
 Two pet talents that share one square, such as Dash and Dive. A pet has only one of them, and points
 always belong to that one.
@@ -81,7 +96,7 @@ _Avoid_: edit (that changes a **Saved Template** and costs nothing)
 
 **Apply**:
 **Learn** all talents of a **Template** at once, after a question. Talents that were learned before stay; a
-template that can't be learned completely is refused, without a question.
+template that can't be learned completely is refused, without a question. Glyphs are not put in.
 _Avoid_: activate (that switches the **Spec**), load
 
 **Apply Run**:

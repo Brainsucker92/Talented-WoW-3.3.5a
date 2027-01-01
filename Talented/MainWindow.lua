@@ -383,6 +383,7 @@ do
 		template = template or Talented.Learned:ActiveSpec()
 		if template ~= view.template then
 			view:SetTemplate(template)
+			Talented.GlyphWindow:Follow(template)
 		end
 		self:ResetMode()
 	end
@@ -392,9 +393,15 @@ do
 		return view and view.compared
 	end
 
+	-- the same, but only if the shown one is this template
+	function MainWindow:GetComparedWith(template)
+		return view and view.template == template and view.compared or nil
+	end
+
 	-- with a template of the same class, or with none any more
 	function MainWindow:Compare(template)
 		view:Compare(template)
+		Talented.GlyphWindow:Update()
 	end
 
 	-- back to what the option "Always edit" says
@@ -414,6 +421,7 @@ do
 		Talented:UpdateViews()
 		if not view.frame:IsVisible() then
 			ShowUIPanel(view.frame)
+			Talented.GlyphWindow:Follow(view.template)
 		end
 		return view.frame
 	end

@@ -28,7 +28,9 @@ do
 				name = group == 1 and TALENT_SPEC_PRIMARY or TALENT_SPEC_SECONDARY,
 				class = class
 			}
-			Talented.Learner.OfSpec(group):ReadRanks(template)
+			local learner = Talented.Learner.OfSpec(group)
+			learner:ReadRanks(template)
+			learner:ReadGlyphs(template)
 			self.specs[group] = template
 		end
 	end
@@ -52,6 +54,7 @@ do
 		local template = self.pet or {kind = "pet", name = TALENT_SPEC_PET_PRIMARY}
 		template.class = learner.class
 		learner:ReadRanks(template)
+		learner:ReadGlyphs(template)
 		self.pet = template
 		return true
 	end
@@ -75,6 +78,7 @@ do
 				local template = self.inspected[id]
 				if not template or template.class ~= class then -- another player of that name
 					template = {kind = "inspected", class = class}
+					learner:ReadGlyphs(template)
 					self.inspected[id] = template
 				end
 				template.name = L["Inspection of %s"]:format(name) .. (learner:IsActive() and "" or L[" (alt)"])

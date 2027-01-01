@@ -4,7 +4,7 @@ local L = LibStub("AceLocale-3.0"):GetLocale("Talented")
 -------------------------------------------------------------------------------
 -- Menus.lua
 --
--- The two menus of the main window. A menu is a list of lines, as the client wants
+-- The two menus of the main window and that of the glyph window. A menu is a list of lines, as the client wants
 -- it; it is made anew whenever it opens, from what is there at that moment, and
 -- nobody keeps or changes it afterwards.
 --
@@ -331,6 +331,50 @@ do
 		}
 	end
 
+	-- The menu makes no line breaks in the text the mouse shows over a line. Characters
+	-- can have several bytes.
+	local function wrap(text)
+		local lines, count = {}, 0
+		for word in text:gmatch("%S+") do
+			local length = #word:gsub("[\128-\191]", "")
+			if #lines == 0 or count + length >= 50 then
+				lines[#lines + 1], count = word, length
+			else
+				lines[#lines], count = lines[#lines] .. " " .. word, count + 1 + length
+			end
+		end
+		return table.concat(lines, "\n")
+	end
+
+	-- all glyphs that fit into this slot of the template; one that is in another slot
+	-- already can't be chosen
+	function Menus.Glyphs(template, slot)
+		local Glyphs = Talented.Glyphs
+		local glyphs, kind, list = template.glyphs, Glyphs.SLOTS[slot], {}
+		local function choose(_, spell)
+			Glyphs.Set(template, slot, spell)
+			Talented:UpdateViews(template)
+		end
+		for _, spell in ipairs(Glyphs.Of(template.class, kind)) do
+			local name, used = Glyphs.GetName(spell), Glyphs.Find(glyphs, spell)
+			list[#list + 1] = {
+				text = name,
+				checked = used == slot,
+				disabled = used ~= nil and used ~= slot,
+				func = choose,
+				arg1 = spell,
+				tooltipTitle = name,
+				tooltipText = wrap(Talented.Tooltip:GetText(spell)),
+				tooltipOnButton = true,
+				tooltipWhileDisabled = true
+			}
+		end
+		table.sort(list, by_text)
+		table.insert(list, 1, {text = kind == Glyphs.MAJOR and MAJOR_GLYPH or MINOR_GLYPH, isTitle = true, notCheckable = true})
+		table.insert(list, 2, {text = GLYPH_EMPTY, checked = not glyphs[slot], func = choose})
+		return list
+	end
+
 	local dropdown
 
 	-- shows the menu below the button, or hides it if it is there already
@@ -345,6 +389,7 @@ do
 		end
 		dropdown.relativeTo = button
 		EasyMenu(menu, dropdown)
+		DropDownList1:SetClampedToScreen(true) -- a long one would leave it at the top
 	end
 
 	function Menus.Close()

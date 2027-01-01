@@ -287,6 +287,7 @@ local function globals(game)
 		OKAY = "Okay", ACCEPT = "Accept", CANCEL = "Cancel", TOOLTIP_TALENT_RANK = "Rank %d/%d",
 		TOOLTIP_TALENT_PREREQ = "Requires %d points in %s", TOOLTIP_TALENT_TIER_POINTS = "Requires %d points in %s",
 		TOOLTIP_TALENT_NEXT_RANK = "Next rank:", TOOLTIP_TALENT_LEARN = "Click to learn",
+		GLYPH_EMPTY = "Empty", MAJOR_GLYPH = "Major Glyph", MINOR_GLYPH = "Minor Glyph",
 		TALENT_TOOLTIP_ADDPREVIEWPOINT = "Add a point", TALENT_TOOLTIP_REMOVEPREVIEWPOINT = "Remove a point"} do
 		env[name] = text
 	end
@@ -298,7 +299,7 @@ local function globals(game)
 	env.RAID_CLASS_COLORS = {}
 	for _, class in ipairs(CLASSES) do env.RAID_CLASS_COLORS[class] = {r = .5, g = .5, b = .5} end
 	env.FillLocalizedClassList = function(list) for _, class in ipairs(CLASSES) do list[class] = class end end
-	env.StaticPopupDialogs = {CONFIRM_REMOVE_GLYPH = {}}
+	env.StaticPopupDialogs = {CONFIRM_REMOVE_GLYPH = {}, CONFIRM_GLYPH_PLACEMENT = {}}
 	env.AUTOCOMPLETE_LIST = {WHISPER = {}}
 	env.UISpecialFrames, env.SlashCmdList, env.hash_SlashCmdList = {}, {}, {}
 
@@ -308,7 +309,7 @@ local function globals(game)
 		if kind == "GameTooltip" then game:canDescribe(frame) end
 		return frame
 	end
-	for _, name in ipairs{"UIParent", "GameTooltip", "TalentMicroButton", "GameMenuButtonOptions"} do game:frame(name) end
+	for _, name in ipairs{"UIParent", "GameTooltip", "TalentMicroButton", "GameMenuButtonOptions", "DropDownList1"} do game:frame(name) end
 	env.TalentMicroButton.minLevel = 10
 	-- Talented borrows the methods of this button
 	for _, name in ipairs{"Enable", "Disable"} do env.GameMenuButtonOptions[name] = Frame[name] end
@@ -632,6 +633,38 @@ function Game:templates()
 	return names
 end
 
+-- a click on a slot of the glyph window, and the choice in its menu
+function Game:slot(id) return self.env.TalentedGlyphs.glyphs[id] end
+function Game:chooseGlyph(id, name)
+	self.menu = nil
+	self:press(self:slot(id))
+	if not self.menu then return false end
+	local entry = self:find(self.menu, name)
+	assert(not entry.disabled, name .. " is disabled")
+	entry.func({checked = entry.checked}, entry.arg1, entry.arg2)
+	return true
+end
+
+-- the names in the glyph window, slot by slot
+function Game:glyphNames()
+	local names = {}
+	for id, slot in ipairs(self.env.TalentedGlyphs.glyphs) do names[id] = slot.name:GetText() end
+	return names
+end
+
+-- what the mouse shows over a slot, line by line
+function Game:glyphTooltip(id)
+	run(self:slot(id), "OnEnter")
+	return self.env.GameTooltip._lines
+end
+
+-- puts a glyph into a slot of the active spec, or takes it out
+function Game:inscribe(id, spell)
+	self.glyphs[self.active] = self.glyphs[self.active] or {}
+	self.glyphs[self.active][id] = spell
+	self:fire(spell and "GLYPH_ADDED" or "GLYPH_REMOVED", id)
+end
+
 -- whether a line in the menu can be chosen
 function Game:offers(button, ...)
 	local frame = self.env.TalentedFrame
@@ -686,6 +719,16 @@ function Game:random(class, count)
 		if not twin or twin > index then self:learn(owner, tab, index) end
 	end
 	return owner.ranks
+end
+
+-- random glyphs, glyphs[slot] = spell; some slots are empty
+function Game:randomGlyphs(class)
+	local Glyphs, glyphs = self.talented.Glyphs, {}
+	for slot, kind in ipairs(Glyphs.SLOTS) do
+		local list = Glyphs.Of(class, kind)
+		if math.random(4) > 1 then glyphs[slot] = list[math.random(#list)] end
+	end
+	return Glyphs.Copy(class, glyphs)
 end
 
 -- ends a call that would never end, as an error

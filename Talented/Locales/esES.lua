@@ -89,6 +89,7 @@ L["Options ..."] = "Opciones..."
 L["Talented has detected an incompatible change in the talent information that requires an update to Talented. Talented will now Disable itself and reload the user interface so that you can use the default interface."] = "Talented ha detectado un cambio incompatible en la información de talentos que requiere una actualización de Talented. Talented se desactivará y cargará de nuevo la interfaz de usuario para que puedas usar el interfaz por defecto."
 L["WARNING: Talented has detected that its talent data is outdated. Talented will work fine for your class for this session but may have issue with other classes. You should update Talented if you can."] = "CUIDADO: Talented ha detectado que sus datos de talentos están obsoletos. Talented funcionará bien para tu clase durante esta sesión, pero puedes tener problemas con otras clases. Deberías actualizar Talented si puedes."
 L["View glyphs of alternate Spec"] = "Ver glifos de la build alternaitva"
+L["Click on a slot to choose a glyph."] = "Haz clic en una ranura para elegir un glifo."
 L[" (alt)"] = true
 
 L["Lock frame"] = "Bloquear ventana"

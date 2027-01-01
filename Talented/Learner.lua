@@ -78,6 +78,18 @@ do
 		end
 	end
 
+	-- Puts the glyphs into the template that are in the slots now. The client only knows
+	-- those of the character.
+	function Learner:ReadGlyphs(template)
+		local glyphs = {}
+		if not self.inspect and not self.pet then
+			for slot in ipairs(Talented.Glyphs.SLOTS) do
+				glyphs[slot] = select(3, GetGlyphSocketInfo(slot, self.group)) or nil
+			end
+		end
+		template.glyphs = Talented.Glyphs.Copy(template.class, glyphs)
+	end
+
 	-- a pet has only one of two talents that share a square
 	function Learner:HasTalent(tab, index)
 		return GetTalentInfo(tab, index, self.inspect, self.pet, self.group) ~= nil

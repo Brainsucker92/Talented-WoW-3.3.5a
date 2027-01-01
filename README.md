@@ -19,7 +19,8 @@ learned and lets you plan builds that you can learn later.
   talents or those of an inspected player.
 - **Inspect:** look at another player's talents and save them as a template.
 - **Sharing:** send a template to another player who uses Talented.
-- **Glyphs:** the glyph window is included, no separate addon needed.
+- **Glyphs:** templates can have glyphs; the glyph window, which is included, shows
+  them, lets you choose them and names those you are missing for your target.
 - **Links:** import and export templates as talent calculator links.
 
 ### Talent calculators

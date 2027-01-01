@@ -94,6 +94,7 @@ L["URL:"] = "URL:"
 L["Talented has detected an incompatible change in the talent information that requires an update to Talented. Talented will now Disable itself and reload the user interface so that you can use the default interface."] = "Talented обнаружил несовместимые перемены в информации талантах, что требует обновления Talented. В данный момент Talented отключился и обновит пользовательский интерфейс для того чтобы вы смоглибы использовать стандартное окно талантов."
 L["WARNING: Talented has detected that its talent data is outdated. Talented will work fine for your class for this session but may have issue with other classes. You should update Talented if you can."] = "Внимание: Talented обнаружил что его данные по талантам устарели. Он будет продолжать работать для вашего класса в данной сессии, но, возможно, проблема с другими классами. Вы должны обновить Talented если есть возможность."
 L["View glyphs of alternate Spec"] = "Просмотреть символы альт спека"
+L["Click on a slot to choose a glyph."] = "Щелкните по ячейке, чтобы выбрать символ."
 L[" (alt)"] = " (альт)"
 
 L["Lock frame"] = "Закрепить окно"

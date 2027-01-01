@@ -5,8 +5,9 @@ local L = LibStub("AceLocale-3.0"):GetLocale("Talented")
 -- SavedTemplates.lua
 --
 -- The templates that outlive the session, by class and name: every class can have a
--- template of the same name. The saved variables hold them as text; they are read
--- once at login and written once at logout, and nobody else looks into them.
+-- template of the same name. The saved variables hold them as text, or if they have
+-- glyphs as a table with the text and the glyphs; they are read once at login and
+-- written once at logout, and nobody else looks into them.
 --
 
 do
@@ -22,7 +23,11 @@ do
 		elseif type(value) ~= "table" then
 			return
 		elseif value.code then
-			return Template.FromText(value.code)
+			local template = Template.FromText(value.code)
+			if template then
+				template.glyphs = Talented.Glyphs.Copy(template.class, value.glyphs)
+			end
+			return template
 		end
 		local template = Template.Copy(value)
 		if template then
@@ -31,10 +36,23 @@ do
 		return template
 	end
 
-	-- Under a name there is usually one text, and only if several classes have a
-	-- template of that name a list of texts.
+	local function write(template)
+		local text = Talented.Template.ToText(template)
+		if not next(template.glyphs) then
+			return text
+		end
+		return {code = text, glyphs = Talented.Glyphs.Copy(template.class, template.glyphs)}
+	end
+
+	-- Under a name there is usually one template, and only if several classes have one of
+	-- that name a list of them.
 	local function is_list(value)
-		return type(value) == "table" and type(value[1]) == "string"
+		local first = type(value) == "table" and value[1]
+		return type(first) == "string" or type(first) == "table" and first.code ~= nil
+	end
+
+	local function by_text(a, b)
+		return (a.code or a) < (b.code or b)
 	end
 
 	local function put(self, template, name)
@@ -73,11 +91,11 @@ do
 		for _, templates in pairs(self.templates) do
 			for name, template in pairs(templates) do
 				lists[name] = lists[name] or {}
-				table.insert(lists[name], Talented.Template.ToText(template))
+				table.insert(lists[name], write(template))
 			end
 		end
 		for _, list in pairs(lists) do
-			table.sort(list)
+			table.sort(list, by_text)
 		end
 		for name, damaged in pairs(self.damaged) do
 			lists[name] = lists[name] or {}

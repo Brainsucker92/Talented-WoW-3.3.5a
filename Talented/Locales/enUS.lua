@@ -91,6 +91,7 @@ L["URL:"] = true
 L["Talented has detected an incompatible change in the talent information that requires an update to Talented. Talented will now Disable itself and reload the user interface so that you can use the default interface."] = true
 L["WARNING: Talented has detected that its talent data is outdated. Talented will work fine for your class for this session but may have issue with other classes. You should update Talented if you can."] = true
 L["View glyphs of alternate Spec"] = true
+L["Click on a slot to choose a glyph."] = true
 L[" (alt)"] = true
 L["The template '%s' had inconsistencies and has been fixed. Please check it before applying."] = true
 

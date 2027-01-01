@@ -41,14 +41,51 @@ do
 		return url:format(template.class:lower(), digits)
 	end
 
-	-- One character for the class, then the ranks.
+	-- One character for every glyph: its number among those of the class. At first there
+	-- are the major ones, then the minor ones; a stop is between them if a major one is
+	-- missing.
 
-	local function read_code(code)
-		return Talented.Template.FromText(code, CHARACTERS)
+	local STOP = "Z"
+
+	local function read_glyphs(class, text)
+		local Glyphs, glyphs, position = Talented.Glyphs, {}, 1
+		for character in text:gmatch(".") do
+			local slot, number = Glyphs.ORDER[position], CHARACTERS:find(character, 1, true)
+			if character == STOP then
+				position = 4
+			elseif slot then
+				glyphs[slot] = number and Glyphs.ByNumber(class, Glyphs.SLOTS[slot], number)
+				position = position + 1
+			end
+		end
+		return Glyphs.Copy(class, glyphs)
+	end
+
+	local function write_glyphs(template)
+		local Glyphs, texts = Talented.Glyphs, {"", ""}
+		for slot, kind in ipairs(Glyphs.SLOTS) do
+			local number = template.glyphs[slot] and Glyphs.GetNumber(template.class, template.glyphs[slot])
+			if number then
+				texts[kind] = texts[kind] .. CHARACTERS:sub(number, number)
+			end
+		end
+		local major, minor = unpack(texts)
+		return major .. (#major < 3 and minor ~= "" and STOP or "") .. minor
+	end
+
+	-- One character for the class, then the ranks, and the glyphs after a colon.
+
+	local function read_code(code, glyphs)
+		local template = Talented.Template.FromText(code, CHARACTERS)
+		if template then
+			template.glyphs = read_glyphs(template.class, glyphs)
+		end
+		return template
 	end
 
 	local function write_code(template, url)
-		return url:format(Talented.Template.ToText(template, CHARACTERS))
+		local glyphs = write_glyphs(template)
+		return url:format(Talented.Template.ToText(template, CHARACTERS) .. (glyphs ~= "" and ":" .. glyphs or ""))
 	end
 
 	-- Pets have two characters for the family, then the ranks. This is the class of
@@ -78,8 +115,8 @@ do
 	-- How links are recognized, on whatever site. What the pattern captures goes to
 	-- the function.
 	local READERS = {
-		{"/%??talent#([^:]*)", read_code},
-		{"/talent%-calculator#([^:]*)", read_code},
+		{"/%??talent#([^:]*):?(.*)$", read_code},
+		{"/talent%-calculator#([^:]*):?(.*)$", read_code},
 		{"/%??petcalc#(.*)$", read_pet_code},
 		{"rpgworld%.altervista%.org/335/([^=]+)%.php%?([0-5]+)", read_digits},
 		{"/([^/]*)/talents%..-%?t?a?l?=?(%d+)$", read_digits}

@@ -6,7 +6,7 @@ local L = LibStub("AceLocale-3.0"):GetLocale("Talented")
 --
 -- Decides what a window shows of a template in a mode ("edit" or "view"), perhaps
 -- compared with another one, and what a click does there. Nothing is painted here,
--- that is done in View.lua.
+-- that is done in View.lua and GlyphWindow.lua.
 --
 
 do
@@ -127,6 +127,22 @@ do
 		elseif allowed.edit then
 			display.checkbox = {label = L["Edit template"], tooltip = L["Toggle edition of the template."]}
 		end
+		return display
+	end
+
+	-- What the glyph window shows of a template, perhaps compared with another one of its
+	-- class:
+	--   edit         whether glyphs can be chosen
+	--   other        the compared template or the target, if it has glyphs
+	--   missing      for some slots the glyph of the other one that should be there
+	--   differences  how many those are
+	function Talented:GetGlyphDisplay(template, compared)
+		local other = compared or template.kind == "spec" and self.Targets:Get(template) or nil
+		if other and not next(other.glyphs) then
+			other = nil
+		end
+		local display = {edit = self:GetAllowed(template).edit, other = other}
+		display.missing, display.differences = self.Glyphs.Missing(template.glyphs, other and other.glyphs or {})
 		return display
 	end
 

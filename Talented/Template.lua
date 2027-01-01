@@ -5,8 +5,8 @@ local Talented = _G.Talented
 --
 -- A template is a table with a class and the ranks of all its talents:
 -- template[tab][index] is always a number, 0 for a talent without points. Ranks
--- are read and changed right there. Only this file knows how a template is
--- written as text.
+-- are read and changed right there. template.glyphs holds the glyphs (see
+-- Glyphs.lua). Only this file knows how the class and the ranks are written as text.
 --
 
 do
@@ -15,11 +15,11 @@ do
 	local Template = {}
 	Talented.Template = Template
 
-	-- every rank is 0; nothing for an unknown class
+	-- every rank is 0 and no glyph is there; nothing for an unknown class
 	function Template.New(class)
 		local trees = class and Talented.Trees.Of(class)
 		if not trees then return end
-		local template = {class = class}
+		local template = {class = class, glyphs = {}}
 		for tab, tree in ipairs(trees) do
 			local ranks = {}
 			template[tab] = ranks
@@ -30,7 +30,7 @@ do
 		return template
 	end
 
-	-- the same class and ranks; nothing if ranks are missing
+	-- the same class, ranks and glyphs; nothing if ranks are missing
 	function Template.Copy(src)
 		local template = Template.New(src.class)
 		if not template then return end
@@ -41,6 +41,7 @@ do
 				ranks[index] = rank
 			end
 		end
+		template.glyphs = Talented.Glyphs.Copy(src.class, src.glyphs)
 		return template
 	end
 

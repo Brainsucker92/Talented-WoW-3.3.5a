@@ -229,7 +229,7 @@ end
 --
 
 do
-	local function ShowDialog(sender, name, code)
+	local function ShowDialog(sender, name, code, glyphs)
 		StaticPopupDialogs.TALENTED_CONFIRM_SHARE_TEMPLATE = {
 			button1 = YES,
 			button2 = NO,
@@ -237,6 +237,7 @@ do
 			OnAccept = function(self)
 				local template = Talented.Template.FromText(self.code)
 				if template then
+					template.glyphs = Talented.Glyphs.Copy(template.class, self.glyphs)
 					Talented:OpenTemplate(Talented.Saved:Add(template, self.name))
 				else
 					Talented:Print(L["The given template is not a valid one!"])
@@ -247,27 +248,29 @@ do
 			whileDead = 1,
 			interruptCinematic = 1
 		}
-		ShowDialog = function(sender, name, code)
+		ShowDialog = function(sender, name, code, glyphs)
 			local dlg = StaticPopup_Show("TALENTED_CONFIRM_SHARE_TEMPLATE", name, sender)
 			dlg.name = name
 			dlg.code = code
+			dlg.glyphs = glyphs
 		end
-		return ShowDialog(sender, name, code)
+		return ShowDialog(sender, name, code, glyphs)
 	end
 
 	function Talented:OnCommReceived(prefix, message, distribution, sender)
-		local status, name, code = self:Deserialize(message)
+		local status, name, code, glyphs = self:Deserialize(message)
 		if not status or type(name) ~= "string" or type(code) ~= "string" then return end
 		if name:trim() == "" then
 			name = L["Imported"]
 		end
-		ShowDialog(sender, name, code)
+		ShowDialog(sender, name, code, glyphs)
 	end
 
+	-- the glyphs come last, older versions of Talented only read what is before them
 	function Talented:ExportTemplateToUser(template, name)
 		name = name and name:trim()
 		if not name or name == "" then return end
-		local message = self:Serialize(template.name, self.Template.ToText(template))
+		local message = self:Serialize(template.name, self.Template.ToText(template), template.glyphs)
 		self:SendCommMessage("Talented", message, "WHISPER", name)
 	end
 end
@@ -382,7 +385,7 @@ end
 -- What the client reports about talents. Everything about talents hears of it from
 -- here and always in the same order: the talents are read, the windows are painted
 -- with everything in them, and then the run that waits for the server is told.
--- (The glyph window listens for itself, to what matters for glyphs.)
+-- (The glyph window listens for itself too, to what happens in its slots.)
 --
 
 do
@@ -394,6 +397,9 @@ do
 	Talented.PLAYER_TALENT_UPDATE = specs_changed
 	Talented.ACTIVE_TALENT_GROUP_CHANGED = specs_changed
 	Talented.PLAYER_LEVEL_UP = specs_changed
+	Talented.GLYPH_ADDED = specs_changed
+	Talented.GLYPH_REMOVED = specs_changed
+	Talented.GLYPH_UPDATED = specs_changed
 
 	-- the last one after talents were learned, only now are the points right as well
 	function Talented:CHARACTER_POINTS_CHANGED()
@@ -426,6 +432,7 @@ do
 	-- from now on, and at first what is known already
 	function Talented:ListenToTalents()
 		for _, event in ipairs{"PLAYER_TALENT_UPDATE", "ACTIVE_TALENT_GROUP_CHANGED", "PLAYER_LEVEL_UP",
+			"GLYPH_ADDED", "GLYPH_REMOVED", "GLYPH_UPDATED",
 			"CHARACTER_POINTS_CHANGED", "PET_TALENT_UPDATE", "UNIT_PET"} do
 			self:RegisterEvent(event)
 		end
