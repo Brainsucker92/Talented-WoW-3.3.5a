@@ -76,6 +76,24 @@ check.test("a character of level 80 can learn every standard template of its cla
 	end
 end)
 
+check.test("/talented apply knows the standard templates of the own class, after those of the player", function()
+	local game = warrior()
+	game:apply("PvE DPS: Fury")
+	game:answer()
+	check.eq({game.specs[1].free, game.specs[1].ranks[2][1]}, {0, game.talented.Standard:Get("WARRIOR", "PvE DPS: Fury")[2][1]})
+
+	game = warrior()
+	game:build("PvE DPS: Fury", {{1, 1, 1}})
+	game:apply("PvE DPS: Fury")
+	game:answer()
+	check.eq(game.specs[1].free, 70)
+
+	game = warrior()
+	game:apply("PvE DPS: Fire") -- of another class
+	check.eq(game.sent, nil)
+	check.eq(game.chat[#game.chat]:find('unknown template "PvE DPS: Fire"', 1, true) ~= nil, true)
+end)
+
 check.test("the menu has the templates of the player first and then the standard ones", function()
 	local game = warrior()
 	local function lines()

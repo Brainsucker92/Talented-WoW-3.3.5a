@@ -158,7 +158,8 @@ Talented.options = {
 			dialogHidden = true,
 			order = 99,
 			set = function(_, name)
-				local template = Talented.Saved:Get(name)
+				local class = select(2, UnitClass "player")
+				local template = Talented.Saved:Get(name) or Talented.Standard:Get(class, name)
 				if not template then
 					Talented:Print(L['Can not apply, unknown template "%s"'], name)
 					return

@@ -44,7 +44,8 @@ both are included now.
 ## Usage
 
 Open your talents as usual to get the Talented window. `/talented` opens the
-options.
+options. `/talented apply NAME` applies one of your templates or a standard
+template of your class, for example `/talented apply PvE DPS: Fury`.
 
 ## Development
 
