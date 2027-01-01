@@ -16,6 +16,31 @@ local ROLES = {
 	WARRIOR = {"PvE DPS", "PvE Tank", "PvP DPS"}
 }
 
+-- glyphs that do nothing without a talent, and the first rank of that talent; made from
+-- the names and descriptions in the client
+local NEEDS = {
+	DEATHKNIGHT = "58616:55050 58635:51271 58642:55090 58647:49143 58673:49222 58676:55233 59307:49158"
+		.. " 59327:48982 63330:49028 63331:49203 63332:49194 63335:49184",
+	DRUID = "54813:33917 54824:18562 54828:48505 54830:5570 62080:48505 62135:50516 62969:50334"
+		.. " 62970:48438 63056:50516 65243:61336",
+	HUNTER = "56824:19434 56830:19574 56842:19506 56848:19386 56856:19552 63065:53209 63066:53301"
+		.. " 63069:19503",
+	MAGE = "56373:31687 56374:12472 56381:12042 62126:11113 63090:44572 63091:44457 63092:44425"
+		.. " 63095:11426 70937:31687",
+	PALADIN = "54924:31785 54925:20375 54927:35395 54930:31935 63218:53563 63219:53595"
+		.. " 63220:53385 63224:20473",
+	PRIEST = "55673:724 55675:34861 55685:20711 55687:15407 55689:15473 63229:47585 63231:47788"
+		.. " 63235:47540 63248:33206",
+	ROGUE = "56805:14983 56807:16511 56808:13750 56814:14278 56818:13877 56819:14185 63249:51662"
+		.. " 63252:51690 63253:51713 63268:1329",
+	SHAMAN = "55441:16190 55444:60103 55446:17364 55452:16166 62132:51490 63270:51490 63271:51533"
+		.. " 63273:61295 63279:974 63280:30706",
+	WARLOCK = "56216:63108 56229:17877 56233:30108 56235:17962 56246:30146 58080:18223 63302:48181"
+		.. " 63303:59672 63304:50796 63312:19028",
+	WARRIOR = "58368:12294 58369:23881 58376:12975 58384:12328 58388:20243 63324:46924 63325:46968"
+		.. " 63326:50720"
+}
+
 local function plain(text) return (text:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "")) end
 
 local function warrior(options)
@@ -69,6 +94,26 @@ check.test("every standard template has glyphs, and all that are listed fit", fu
 		end
 	end
 	check.eq(count, 45 * 6 - 4) -- four slots are left to the player
+end)
+
+check.test("no standard template has a glyph for a talent that it does not learn", function()
+	local talented = wow.new().talented
+	for class in pairs(ROLES) do
+		for _, template in ipairs(talented.Standard:Of(class)) do
+			local learned = {}
+			for tab, tree in ipairs(talented.Trees.Of(class)) do
+				for index, talent in ipairs(tree) do
+					learned[talent.ranks[1]] = (template[tab][index] or 0) > 0
+				end
+			end
+			for glyph, talent in NEEDS[class]:gmatch("(%d+):(%d+)") do
+				check.eq(learned[tonumber(talent)] ~= nil, true, class .. " has the talent " .. talent)
+				if talented.Glyphs.Find(template.glyphs, tonumber(glyph)) then
+					check.eq(learned[tonumber(talent)], true, class .. " " .. template.name .. ", glyph " .. glyph)
+				end
+			end
+		end
+	end
 end)
 
 check.test("a character of level 80 can learn every standard template of its class", function()
