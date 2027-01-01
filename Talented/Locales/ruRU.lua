@@ -28,7 +28,10 @@ L["Hook the Talent Inspection UI."] = "Интеграция с UI осмотра
 L["Output URL in Chat"] = "Выврд ссылки в чат"
 L["Directly outputs the URL in Chat instead of using a Dialog."] = "Прямой вывод URL-ссылки в чат, с помощью диалога."
 
-L["Standard templates"] = "Стандартные шаблоны"
+L["Standard templates (preliminary)"] = "Стандартные шаблоны (предварительные)"
+L["Preliminary: do not rely on it blindly!"] = "Предварительная версия: не полагайтесь слепо!"
+L["Please suggest improvements in the comments."] = "Предлагайте улучшения в комментариях."
+L["The standard templates are a first version. Their talents and glyphs may be wrong or not the best ones for you, so check them before you use them. What would you change? Write it in the comments on Warperia or as an issue on GitHub."] = "Стандартные шаблоны - это первая версия. Таланты и символы в них могут быть ошибочными или не лучшими для вас, поэтому проверьте их перед использованием. Что бы вы изменили? Напишите в комментариях на Warperia или создайте issue на GitHub."
 L["Inspected Characters"] = "Осмотренные персонажи"
 L["Edit template"] = "Редактировать шаблон"
 L["Edit talents"] = "Редактировать таланты"

@@ -162,7 +162,7 @@ check.test("the menu has the templates of the player first and then the standard
 		end
 		return result
 	end
-	local standard = {"#Standard templates", "PvE DPS: Arms - Arms 57/14/0", "PvE DPS: Fury - Fury 18/53/0",
+	local standard = {"#Standard templates (preliminary)", "PvE DPS: Arms - Arms 57/14/0", "PvE DPS: Fury - Fury 18/53/0",
 		"PvE Tank: Protection - Protection 15/5/51",
 		"PvE Tank: Protection (Cleave) - Protection 5/13/53", "PvP DPS: Arms - Arms 60/11/0"}
 	check.eq(lines(), standard)
@@ -191,6 +191,37 @@ check.test("a standard template can't be changed, renamed or deleted, its copy c
 		game:click(3, 1)
 		check.eq({game:shown(3), game.talented.Template.ToText(template)}, {1, before})
 	end
+end)
+
+check.test("standard templates are marked as preliminary, their copies and other templates are not", function()
+	local NOTE = "Preliminary: do not rely on it blindly! Please suggest improvements in the comments."
+	local game = warrior{free = {71}}
+	check.eq(game:note(), nil)
+	game:build("Own")
+	check.eq(game:note(), nil)
+	game:choose("Templates", "MAGE", "PvE DPS: Fire")
+	check.eq(game:note(), NOTE)
+	game:choose("Templates", "WARRIOR", "PvE DPS: Fury")
+	check.eq({game:note(), game.env.TalentedFrame.note.tooltip:match("Warperia or as an issue on GitHub")},
+		{NOTE, "Warperia or as an issue on GitHub"})
+	game:choose("Actions", "Compare with", "Own")
+	check.eq({game:note(), game:comparison() ~= nil}, {NOTE, true})
+	game:choose("Actions", "Copy template")
+	check.eq(game:note(), nil)
+end)
+
+check.test("the question before a standard template is applied has the warning too", function()
+	local function ask(own)
+		local game = warrior{free = {71}}
+		if own then
+			game:build("Own", {{1, 1, 1}})
+		else
+			game:choose("Templates", "WARRIOR", "PvE DPS: Fury")
+		end
+		game:choose("Actions", "Apply template")
+		return game.dialog.question:match("\n\n(.*)")
+	end
+	check.eq({ask(false), ask(true)}, {"Preliminary: do not rely on it blindly!"})
 end)
 
 check.test("standard templates of other classes can only be looked at and copied", function()

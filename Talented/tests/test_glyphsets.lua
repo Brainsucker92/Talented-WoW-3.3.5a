@@ -200,8 +200,10 @@ check.test("the glyphs of a standard template can be looked at but not changed",
 	game:choose("Templates", "WARRIOR", "PvE DPS: Fury")
 	local frame = window(game)
 	check.eq(frame.title:GetText(), "PvE DPS: Fury")
-	check.eq(frame.text:GetText(), "")
+	check.eq(frame.text:GetText(), "Preliminary: do not rely on it blindly!")
 	check.eq(game:chooseGlyph(1, "Empty"), false)
+	game:choose("Actions", "Copy template")
+	check.eq(frame.text:GetText(), "")
 end)
 
 check.test("glyphs planned for an inspected player are kept when the template gets a name", function()

@@ -85,7 +85,7 @@ do
 			if #list > 0 then
 				list[#list + 1] = separator()
 			end
-			list[#list + 1] = {text = L["Standard templates"], isTitle = true, notCheckable = true}
+			list[#list + 1] = {text = L["Standard templates (preliminary)"], isTitle = true, notCheckable = true}
 			for _, template in ipairs(standard) do
 				list[#list + 1] = make(template, template.name, color)
 			end

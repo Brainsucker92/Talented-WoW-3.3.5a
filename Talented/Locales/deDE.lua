@@ -25,7 +25,10 @@ L["Hook the Talent Inspection UI."] = "Talented bei Talentbetrachtung von andere
 L["Output URL in Chat"] = "URL in Chat ausgeben"
 L["Directly outputs the URL in Chat instead of using a Dialog."] = "Gibt die URL direkt im Chat aus, statt in einem Dialogfenster."
 
-L["Standard templates"] = "Standardvorlagen"
+L["Standard templates (preliminary)"] = "Standardvorlagen (vorläufig)"
+L["Preliminary: do not rely on it blindly!"] = "Vorläufig: verlass Dich nicht blind darauf!"
+L["Please suggest improvements in the comments."] = "Verbesserungen bitte als Kommentar vorschlagen."
+L["The standard templates are a first version. Their talents and glyphs may be wrong or not the best ones for you, so check them before you use them. What would you change? Write it in the comments on Warperia or as an issue on GitHub."] = "Die Standardvorlagen sind eine erste Version. Talente und Glyphen können falsch oder für Dich nicht die besten sein, prüfe sie also, bevor Du sie benutzt. Was würdest Du ändern? Schreib es in die Kommentare auf Warperia oder als Issue auf GitHub."
 L["Inspected Characters"] = "Betrachtete Charaktere"
 L["Edit template"] = "Vorlage änderbar"
 L["Edit talents"] = "Talente änderbar"

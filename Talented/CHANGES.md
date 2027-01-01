@@ -5,6 +5,11 @@ addon.
 
 ## Unreleased
 
+- The standard templates, their talents and their glyphs, are preliminary and marked
+  as such now: in the "Templates" menu, below the talents, in the glyph window and in
+  the question before one is applied. Do not rely on them blindly, check them before
+  you use them. If you would change something, please write it in the comments on
+  Warperia or open an issue on GitHub.
 - Templates can have glyphs. The glyph window goes with the template in the main
   window: click on a slot of one of your templates to choose a glyph, the menu tells
   what each of them does. Without the main window there are your own glyphs as before.

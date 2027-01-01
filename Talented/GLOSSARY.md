@@ -22,7 +22,8 @@ _Avoid_: stored template, database entry
 
 **Standard Template**:
 A **Template** that comes with Talented: a usual build of a class for one of its roles, in PvE or PvP. It
-is the same for every player and can't be changed; a copy of it is a **Saved Template**.
+is the same for every player and can't be changed; a copy of it is a **Saved Template**. They are all
+preliminary, and the windows say so.
 _Avoid_: default template, preset
 
 **Learned Template**:

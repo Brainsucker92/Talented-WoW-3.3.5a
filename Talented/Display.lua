@@ -50,6 +50,7 @@ do
 	-- undo       whether the last change can be taken back now
 	-- activate   the number of the spec that can be activated
 	-- compared   name of the compared template and how many talents differ from it
+	-- note       text and tooltip of a warning, for standard templates
 	-- compared is a template of the same class; as long as there is one, the target has
 	-- to wait
 	function Talented:GetDisplay(template, mode, compared)
@@ -112,6 +113,12 @@ do
 			activate = allowed.activate and template.talentGroup or nil,
 			compared = compared and {name = compared.name, differences = differences}
 		}
+		if template.kind == "standard" then
+			display.note = {
+				text = L["Preliminary: do not rely on it blindly!"] .. " " .. L["Please suggest improvements in the comments."],
+				tooltip = L["The standard templates are a first version. Their talents and glyphs may be wrong or not the best ones for you, so check them before you use them. What would you change? Write it in the comments on Warperia or as an issue on GitHub."]
+			}
+		end
 		if own and max_points ~= total then
 			display.left = max_points - total
 		end
@@ -136,12 +143,17 @@ do
 	--   other        the compared template or the target, if it has glyphs
 	--   missing      for some slots the glyph of the other one that should be there
 	--   differences  how many those are
+	--   note         a warning, for standard templates
 	function Talented:GetGlyphDisplay(template, compared)
 		local other = compared or template.kind == "spec" and self.Targets:Get(template) or nil
 		if other and not next(other.glyphs) then
 			other = nil
 		end
-		local display = {edit = self:GetAllowed(template).edit, other = other}
+		local display = {
+			edit = self:GetAllowed(template).edit,
+			other = other,
+			note = template.kind == "standard" and L["Preliminary: do not rely on it blindly!"] or nil
+		}
 		display.missing, display.differences = self.Glyphs.Missing(template.glyphs, other and other.glyphs or {})
 		return display
 	end

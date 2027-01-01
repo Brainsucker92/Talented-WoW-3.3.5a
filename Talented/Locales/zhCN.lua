@@ -25,7 +25,10 @@ L["Hook the Talent Inspection UI."] = "使用 Talented 天赋面板替代默认�
 L["Output URL in Chat"] = "输出链接到聊天框"
 L["Directly outputs the URL in Chat instead of using a Dialog."] = "直接输出链接到聊天框。"
 
-L["Standard templates"] = "标准模板"
+L["Standard templates (preliminary)"] = "标准模板（初步版本）"
+L["Preliminary: do not rely on it blindly!"] = "初步版本：请勿盲目依赖！"
+L["Please suggest improvements in the comments."] = "欢迎在评论中提出改进建议。"
+L["The standard templates are a first version. Their talents and glyphs may be wrong or not the best ones for you, so check them before you use them. What would you change? Write it in the comments on Warperia or as an issue on GitHub."] = "标准模板是第一个版本。其中的天赋和雕文可能有误，或者并不最适合你，使用前请先检查。你会怎么改？请在 Warperia 的评论中或以 GitHub issue 的形式告诉我们。"
 L["Inspected Characters"] = "观察过的玩家"
 L["Edit template"] = "编辑模板"
 L["Edit talents"] = "编辑天赋"

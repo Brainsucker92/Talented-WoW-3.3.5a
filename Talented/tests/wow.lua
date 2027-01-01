@@ -592,6 +592,11 @@ function Game:comparison()
 	local line = self.env.TalentedFrame.compared
 	return line:IsShown() and line.text:GetText() or nil
 end
+-- the warning at the bottom, nothing if there is none
+function Game:note()
+	local line = self.env.TalentedFrame.note
+	return line:IsShown() and line.text:GetText() or nil
+end
 function Game:heading() return self.env.TalentedFrame.targetname:GetText() end
 
 function Game:accept(text)

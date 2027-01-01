@@ -529,8 +529,8 @@ do
 			if other then
 				self.text:SetFormattedText(L["%d |4difference:differences; from %s"], display.differences, other.name)
 			else
-				self.text:SetText(display and display.edit and not next(self.template.glyphs)
-					and L["Click on a slot to choose a glyph."] or "")
+				self.text:SetText(display and (display.note or display.edit and not next(self.template.glyphs)
+					and L["Click on a slot to choose a glyph."]) or "")
 			end
 
 			if self.template then

@@ -25,7 +25,10 @@ L["Hook the Talent Inspection UI."] = "특성 살펴보기 UI로 대체합니다
 L["Output URL in Chat"] = "대화창에 URL 출력"
 L["Directly outputs the URL in Chat instead of using a Dialog."] = "별도의 복사 창을 사용하지 않고 대화창에 URL을 바로 출력합니다."
 
-L["Standard templates"] = "기본 템플릿"
+L["Standard templates (preliminary)"] = "기본 템플릿 (임시)"
+L["Preliminary: do not rely on it blindly!"] = "임시 버전: 무조건 믿지 마세요!"
+L["Please suggest improvements in the comments."] = "개선점을 댓글로 제안해 주세요."
+L["The standard templates are a first version. Their talents and glyphs may be wrong or not the best ones for you, so check them before you use them. What would you change? Write it in the comments on Warperia or as an issue on GitHub."] = "기본 템플릿은 첫 번째 버전입니다. 특성과 문양이 잘못되었거나 당신에게 최선이 아닐 수 있으니 사용하기 전에 확인하세요. 무엇을 바꾸고 싶으신가요? Warperia 댓글이나 GitHub 이슈로 알려 주세요."
 L["Inspected Characters"] = "살펴보기 한 캐릭터"
 L["Edit template"] = "템플릿 편집"
 L["Edit talents"] = "특성 편집"

@@ -87,11 +87,14 @@ do
 		hideOnEscape = 1
 	}
 
-	local function ask(name, ranks, learner)
+	local function ask(template, ranks, learner)
 		local owner = learner.pet and learner.name or Talented.Learned:Spec(learner.group).name
-		local dialog = StaticPopup_Show("TALENTED_CONFIRM_APPLY",
-			L['Do you want to apply the template "%s" (%s)? This spends %d talent |4point:points;.']:format(name, owner,
-				count_missing(ranks, learner)))
+		local question = L['Do you want to apply the template "%s" (%s)? This spends %d talent |4point:points;.']
+			:format(template.name, owner, count_missing(ranks, learner))
+		if template.kind == "standard" then
+			question = question .. "\n\n" .. L["Preliminary: do not rely on it blindly!"]
+		end
+		local dialog = StaticPopup_Show("TALENTED_CONFIRM_APPLY", question)
 		if dialog then
 			dialog.ranks, dialog.learner = ranks, learner
 		end
@@ -104,7 +107,7 @@ do
 		if not check(template, learner) then return end
 		local ranks = self.Template.Copy(template)
 		if self.db.profile.confirmlearn then
-			ask(template.name, ranks, learner)
+			ask(template, ranks, learner)
 		else
 			begin(ranks, learner)
 		end

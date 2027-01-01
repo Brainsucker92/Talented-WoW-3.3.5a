@@ -10,8 +10,8 @@ learned and lets you plan builds that you can learn later.
 
 - **Templates:** plan builds for any class, including hunter pets, and keep them
   under your own names.
-- **Standard templates:** the usual PvE and PvP builds for every class and role
-  are included. Copy one to change it.
+- **Standard templates (preliminary):** the usual PvE and PvP builds for every
+  class and role are included, with talents and glyphs. Copy one to change it.
 - **Apply:** learn all talents of a template at once.
 - **Targets:** show the ranks of a template next to your talents while you
   level.
@@ -22,6 +22,17 @@ learned and lets you plan builds that you can learn later.
 - **Glyphs:** templates can have glyphs; the glyph window, which is included, shows
   them, lets you choose them and names those you are missing for your target.
 - **Links:** import and export templates as talent calculator links.
+
+### Standard templates are preliminary
+
+Their talents and glyphs are a first version. Some may be wrong, outdated or not
+the best choice for your gear and your server, so **do not rely on them blindly**:
+check a template before you apply it or buy glyphs for it.
+
+You would change something? Please write a comment on the Warperia page of
+Talented or [open an issue](https://github.com/Brainsucker92/Talented-WoW-3.3.5a/issues),
+best with the class, the role, what you would change and why. A talent calculator
+link helps.
 
 ### Talent calculators
 

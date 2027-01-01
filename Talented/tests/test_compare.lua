@@ -83,7 +83,7 @@ check.test("every other template of the class can be chosen, whatever its kind",
 	game:inspect{name = "Bob", class = "WARRIOR", ranks = bob}
 	game:inspect{name = "Ann", class = "MAGE", ranks = mage}
 	compare(game, "B")
-	check.eq(offered(game), {"Primary", "Secondary", "", "*B", "", "Standard templates", "PvE DPS: Arms", "PvE DPS: Fury",
+	check.eq(offered(game), {"Primary", "Secondary", "", "*B", "", "Standard templates (preliminary)", "PvE DPS: Arms", "PvE DPS: Fury",
 		"PvE Tank: Protection", "PvE Tank: Protection (Cleave)", "PvP DPS: Arms", "", "Inspected Characters", "Bob - 1"})
 	compare(game, "Bob - 1")
 	check.eq(game:comparison(), "1 differences from Inspection of Bob")

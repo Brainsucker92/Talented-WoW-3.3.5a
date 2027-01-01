@@ -203,6 +203,24 @@ do
 		Window.AddTooltip(cb)
 		cb:SetPoint("BOTTOMLEFT", parent, "BOTTOMLEFT", 14, 8)
 
+		-- a warning at the bottom, where a template that can't be changed has nothing else
+		do
+			local f = CreateFrame("Frame", nil, parent)
+			f:SetHeight(20)
+			f:SetPoint("BOTTOMLEFT", 14, 5)
+			f:SetPoint("BOTTOMRIGHT", -14, 5)
+			f:SetFrameLevel(parent:GetFrameLevel() + 2)
+			f:EnableMouse(true)
+			Window.AddTooltip(f)
+			local text = f:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+			text:SetTextColor(1, 0.5, 0.25)
+			text:SetHeight(13)
+			text:SetPoint("LEFT")
+			text:SetPoint("RIGHT")
+			f.text = text
+			parent.note = f
+		end
+
 		-- in the corner where only learned talents have a text
 		b = CreateFrame("Button", nil, parent)
 		b:SetSize(26, 26)
@@ -324,6 +342,12 @@ do
 		checkbox:SetChecked(display.editing)
 
 		show(self.bundo, display.undo)
+
+		show(self.note, display.note)
+		if display.note then
+			self.note.text:SetText(display.note.text)
+			self.note.tooltip = display.note.tooltip
+		end
 
 		local compared = display.compared
 		show(self.compared, compared)
