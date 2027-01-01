@@ -19,6 +19,9 @@ addon.
   links for EvoWoW, TrueWoW and WoTLKDB, also when they are imported. Players with an
   older version of Talented get the talents alone.
 - The standard templates have glyphs too.
+- There are two standard templates for Fire mages now: PvE DPS: Fire (FFB) for
+  Frostfire Bolt and PvE DPS: Fire (Fireball), which was called PvE DPS: Fire. A
+  target and `/talented apply` still find it under the old name.
 - A second standard template for Protection warriors, for fights against several
   enemies: PvE Tank: Protection (Cleave).
 - Templates can be compared: "Compare with" in the "Actions" menu sets any other

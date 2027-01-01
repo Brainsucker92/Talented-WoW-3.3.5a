@@ -63,7 +63,7 @@ check.test("it ends with the button, a second choice, the compared template itse
 		function(game) game:press(game.env.TalentedFrame.compared.close) end,
 		function(game) compare(game, "B") end,
 		function(game) game:choose("Templates", "WARRIOR", "B") end,
-		function(game) game:choose("Templates", "MAGE", "PvE DPS: Fire") end
+		function(game) game:choose("Templates", "MAGE", "PvE DPS: Fire (Fireball)") end
 	}
 	for index, finish in ipairs(ends) do
 		local game = both()

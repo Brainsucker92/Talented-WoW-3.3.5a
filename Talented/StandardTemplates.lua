@@ -57,7 +57,9 @@ do
 		MAGE = {
 			{"PvE DPS: Arcane", "230005130100330150323132505321-03-023023001",
 				"62210 56363 56382 57924 57925 57926"},
-			{"PvE DPS: Fire", "23000503110003-0055032012303330053120300351",
+			{"PvE DPS: Fire (FFB)", "-2305032012303331053120311351-023303031",
+				"61205 56382 63091 62126 57924 57925"},
+			{"PvE DPS: Fire (Fireball)", "23000503110003-0055032012303330053120300351",
 				"56368 56382 63091 57926 57924 57925"},
 			{"PvP DPS: Frost", "23032022010203--3533203111203100232102231151",
 				"63095 56380 56375 57924 57926 57927"}
@@ -134,6 +136,9 @@ do
 		}
 	}
 
+	-- what was called differently in a release; targets and macros still have the old name
+	local RENAMED = {["PvE DPS: Fire"] = "PvE DPS: Fire (Fireball)"}
+
 	local function read(class, name, digits, glyphs)
 		local template = Talented.Template.New(class)
 		template.kind, template.name = "standard", name
@@ -165,6 +170,7 @@ do
 
 	-- nothing if there is none of this name (any more)
 	function Standard:Get(class, name)
+		name = RENAMED[name] or name
 		for _, template in ipairs(self:Of(class)) do
 			if template.name == name then
 				return template

@@ -93,7 +93,7 @@ check.test("every standard template has glyphs, and all that are listed fit", fu
 			check.eq({kinds[1] >= 2, kinds[2] >= 2}, {true, true}, class .. " " .. template.name)
 		end
 	end
-	check.eq(count, 46 * 6 - 4) -- four slots are left to the player
+	check.eq(count, 47 * 6 - 4) -- four slots are left to the player
 end)
 
 check.test("no standard template has a glyph for a talent that it does not learn", function()
@@ -199,7 +199,7 @@ check.test("standard templates are marked as preliminary, their copies and other
 	check.eq(game:note(), nil)
 	game:build("Own")
 	check.eq(game:note(), nil)
-	game:choose("Templates", "MAGE", "PvE DPS: Fire")
+	game:choose("Templates", "MAGE", "PvE DPS: Fire (FFB)")
 	check.eq(game:note(), NOTE)
 	game:choose("Templates", "WARRIOR", "PvE DPS: Fury")
 	check.eq({game:note(), game.env.TalentedFrame.note.tooltip:match("Warperia or as an issue on GitHub")},
@@ -259,6 +259,22 @@ check.test("a standard template can be the target, also after the next login", f
 	check.eq({game:heading(), game:shownBeside(3, 2)}, {"Target: PvE Tank: Protection", tank[3][2]})
 	game:choose("Actions", "Clear target")
 	check.eq({game:heading(), targets(game:logout())}, {"Primary", {}})
+end)
+
+check.test("a standard template is still found under the name it had in an older release", function()
+	local function mage(saved)
+		local game = wow.new{class = "MAGE", free = {71}, saved = saved}
+		game:openTalents()
+		return game
+	end
+	local saved = mage():logout()
+	saved.char = {["Tester - Icecrown"] = {targets = {{class = "MAGE", standard = "PvE DPS: Fire"}}}}
+	local game = mage(saved)
+	check.eq(game:heading(), "Target: PvE DPS: Fire (Fireball)")
+	game:apply("PvE DPS: Fire")
+	game:answer()
+	check.eq(game.specs[1].free, 0)
+	check.eq(targets(game:logout()), {{class = "MAGE", standard = "PvE DPS: Fire (Fireball)"}})
 end)
 
 check.test("a target that no longer comes with Talented is forgotten", function()
