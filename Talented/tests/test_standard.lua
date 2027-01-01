@@ -57,6 +57,20 @@ check.test("every standard template has 71 points, keeps the rules and is of the
 	end
 end)
 
+check.test("every standard template has glyphs, and all that are listed fit", function()
+	local talented, count = wow.new().talented, 0
+	for class in pairs(ROLES) do
+		for _, template in ipairs(talented.Standard:Of(class)) do
+			local kinds = {0, 0}
+			for slot, kind in ipairs(talented.Glyphs.SLOTS) do
+				if template.glyphs[slot] then kinds[kind], count = kinds[kind] + 1, count + 1 end
+			end
+			check.eq({kinds[1] >= 2, kinds[2] >= 2}, {true, true}, class .. " " .. template.name)
+		end
+	end
+	check.eq(count, 45 * 6 - 4) -- four slots are left to the player
+end)
+
 check.test("a character of level 80 can learn every standard template of its class", function()
 	for class in pairs(ROLES) do
 		local game = wow.new{class = class, free = {71}}
