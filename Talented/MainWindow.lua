@@ -213,7 +213,7 @@ do
 			f:EnableMouse(true)
 			Window.AddTooltip(f)
 			local text = f:CreateFontString(nil, "OVERLAY", "GameFontNormal")
-			text:SetTextColor(1, 0.5, 0.25)
+			text:SetTextColor(1, 0.67, 0.35) -- the ground shines through the window
 			text:SetHeight(13)
 			text:SetPoint("LEFT")
 			text:SetPoint("RIGHT")
