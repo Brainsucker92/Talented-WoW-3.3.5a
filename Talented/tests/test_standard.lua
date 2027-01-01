@@ -93,7 +93,7 @@ check.test("every standard template has glyphs, and all that are listed fit", fu
 			check.eq({kinds[1] >= 2, kinds[2] >= 2}, {true, true}, class .. " " .. template.name)
 		end
 	end
-	check.eq(count, 45 * 6 - 4) -- four slots are left to the player
+	check.eq(count, 46 * 6 - 4) -- four slots are left to the player
 end)
 
 check.test("no standard template has a glyph for a talent that it does not learn", function()
@@ -163,7 +163,8 @@ check.test("the menu has the templates of the player first and then the standard
 		return result
 	end
 	local standard = {"#Standard templates", "PvE DPS: Arms - Arms 57/14/0", "PvE DPS: Fury - Fury 18/53/0",
-		"PvE Tank: Protection - Protection 15/5/51", "PvP DPS: Arms - Arms 60/11/0"}
+		"PvE Tank: Protection - Protection 15/5/51",
+		"PvE Tank: Protection (Cleave) - Protection 5/13/53", "PvP DPS: Arms - Arms 60/11/0"}
 	check.eq(lines(), standard)
 	game:build("Zzz")
 	game:build("Own")

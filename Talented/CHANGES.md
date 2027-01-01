@@ -14,6 +14,8 @@ addon.
   links for EvoWoW, TrueWoW and WoTLKDB, also when they are imported. Players with an
   older version of Talented get the talents alone.
 - The standard templates have glyphs too.
+- A second standard template for Protection warriors, for fights against several
+  enemies: PvE Tank: Protection (Cleave).
 - Templates can be compared: "Compare with" in the "Actions" menu sets any other
   template of the class beside the shown one, also your own talents, a standard
   template or an inspected player. Each talent that differs shows the other rank,
