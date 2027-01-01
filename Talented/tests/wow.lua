@@ -617,11 +617,17 @@ function Game:import(url)
 	self:accept(url)
 end
 
-function Game:template(name) return self.talented.Saved:Get(name) end
+-- a saved template; the class matters only if several have one of that name
+function Game:template(name, class)
+	local Saved = self.talented.Saved
+	return class and Saved:Get(class, name) or not class and Saved:Named(name)[1] or nil
+end
 
 function Game:templates()
 	local names = {}
-	for name in self.talented.Saved:Each() do names[#names + 1] = name end
+	for _, templates in pairs(self.talented.Saved.templates) do
+		for name in pairs(templates) do names[#names + 1] = name end
+	end
 	table.sort(names)
 	return names
 end

@@ -44,13 +44,65 @@ check.test("a name that is taken is not given twice", function()
 	local game = wow.new{saved = {global = {templates = {A = "MmA", Broken = "-"}}}}
 	game:openTalents()
 	game:build("B")
-	game:rename("A")
-	check.eq(game.env.TalentedFrame.editname:GetText(), "B")
-	game:rename("Broken")
-	check.eq(game.env.TalentedFrame.editname:GetText(), "B")
+	local edit = game.env.TalentedFrame.editname
+	for _, name in ipairs{"A", "Broken"} do
+		local lines = #game.chat
+		game:rename(name)
+		check.eq({#game.chat, game.chat[#game.chat]:match('named "(.-)"')}, {lines + 1, name})
+		-- it can be changed right there, or given up
+		check.eq({edit:GetText(), edit:HasFocus()}, {name, 1})
+		edit:ClearFocus()
+		check.eq(edit:GetText(), "B")
+	end
+	game:rename("B") -- its own name is no other one
+	check.eq({#game.chat, edit:HasFocus()}, {4})
 	game:choose("Actions", "New Template", "WARRIOR")
 	game:choose("Actions", "New Template", "WARRIOR")
 	check.eq(game:templates(), {"A", "B", "Empty", "Empty (1)"})
+end)
+
+check.test("every class can have a template of the same name, also after the next login", function()
+	local game = wow.new()
+	game:openTalents()
+	game:build("PvE", {{1, 1, 1}})
+	game:build("PvE", {{1, 1, 2}}, "MAGE")
+	game:build("PvE", {{1, 1, 3}}, "PRIEST")
+	game:build("Own", {{1, 1, 1}})
+	check.eq(#game.chat, 0)
+	for _ = 1, 2 do
+		check.eq(game:templates(), {"Own", "PvE", "PvE", "PvE"})
+		for class, points in pairs{WARRIOR = 1, MAGE = 2, PRIEST = 3} do
+			game:choose("Templates", class, "PvE")
+			check.eq(game:shown(1), points, class)
+		end
+		local saved = game:logout()
+		-- a name of one class is saved as it always was
+		check.eq({type(saved.global.templates.Own), #saved.global.templates.PvE}, {"string", 3})
+		game = wow.new{saved = saved}
+		game:openTalents()
+	end
+end)
+
+check.test("deleting or renaming a template leaves those of other classes alone", function()
+	local game = wow.new()
+	game:openTalents()
+	game:build("PvE", {{1, 1, 1}})
+	game:build("PvE", {{1, 1, 2}}, "MAGE")
+	game:rename("Fire")
+	check.eq({game:template("PvE", "WARRIOR")[1][1], game:template("PvE", "MAGE")}, {1})
+	game:rename("PvE")
+	game:choose("Actions", "Delete template")
+	check.eq(game:templates(), {"PvE"})
+	check.eq(type(game:logout().global.templates.PvE), "string")
+end)
+
+check.test("of several templates with one name only the one that can't be read is damaged", function()
+	local texts = {PvE = {"MmA", "?"}}
+	local game = wow.new{saved = {global = {templates = texts}}}
+	check.eq({game:templates(), game.chat[2]:match("PvE") ~= nil}, {{"PvE"}, true})
+	game:openTalents()
+	check.eq(game:menuText("WARRIOR", "PvE"), "PvE - Arms 5/0/0")
+	check.eq(game:logout().global.templates, {PvE = {"MmA", "?"}})
 end)
 
 check.test("a damaged template stays saved as it is, and is named at login", function()

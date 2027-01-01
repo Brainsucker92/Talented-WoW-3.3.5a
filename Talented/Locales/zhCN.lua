@@ -35,6 +35,7 @@ L["Toggle editing of talents."] = "编辑天赋方案。"
 L["Templates"] = "模板"
 L["Actions"] = "操作"
 L["You can edit the name of the template here. You must press the Enter key to save your changes."] = "在这里输入模板的名称，按回车键确认改动。"
+L["There is already a template named \"%s\" for this class. Please enter another name."] = "该职业已有名为\"%s\"的模板。请输入其他名称。"
 
 L["Remove all talent points from this tree."] = "从该天赋系中移除所有点数。"
 L["Take back the last change"] = "撤销上一次更改"

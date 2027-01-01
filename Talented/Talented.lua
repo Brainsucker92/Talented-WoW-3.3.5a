@@ -58,14 +58,17 @@ do
 		end
 	end
 
+	-- False if the name is taken, which the player is told; then another one is needed.
 	function Talented:UpdateTemplateName(template, newname)
-		if newname == "" or newname == template.name or not self:GetAllowed(template).rename then return end
+		if newname == "" or newname == template.name or not self:GetAllowed(template).rename then return true end
 		if template.kind == "inspected" then
 			-- keep what it is now, the next inspection changes it
 			self:OpenTemplate(self.Saved:Add(self.Template.Copy(template), newname))
-		else
-			self.Saved:Rename(template, newname)
+		elseif not self.Saved:Rename(template, newname) then
+			self:Print(L['There is already a template named "%s" for this class. Please enter another name.'], newname)
+			return false
 		end
+		return true
 	end
 
 	function Talented:CopyTemplate(src)
@@ -402,10 +405,8 @@ do
 		local known = self.Learned:ReadPet()
 		local pet = self.Learner.OfPet()
 		if known and self.Trees.ChooseTwins(pet) then
-			for _, template in self.Saved:Each() do
-				if template.class == pet.class then
-					self.Template.Fit(template)
-				end
+			for _, template in self.Saved:Each(pet.class) do
+				self.Template.Fit(template)
 			end
 			self:LayoutViews(pet.class)
 		end

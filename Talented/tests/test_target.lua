@@ -76,6 +76,34 @@ check.test("a target that was deleted is forgotten, for every spec and every cha
 	check.eq({targets(saved, "Tester") or {}, targets(saved, "Other") or {}}, {{}, {}})
 end)
 
+check.test("a target is found again when another class has a template of its name", function()
+	local game = again(goal(), {"Goal"})
+	game:build("Goal", {{1, 1, 1}}, "MAGE")
+	local saved = game:logout()
+	check.eq(targets(saved, "Other"), {{class = "WARRIOR", saved = "Goal"}})
+	for _ = 1, 2 do
+		game = wow.new{saved = saved, free = {5, 5}}
+		game:openTalents()
+		check.eq({game:heading(), game:shownBeside(1, 1)}, {"Target: Goal", 3})
+		saved = game:logout()
+	end
+	-- and the name is enough again when it is the only one
+	game = wow.new{saved = saved, free = {5, 5}}
+	game:openTalents()
+	game:choose("Templates", "MAGE", "Goal")
+	game:choose("Actions", "Delete template")
+	saved = game:logout()
+	check.eq({targets(saved, "Tester"), targets(saved, "Other")}, {{"Goal"}, {"Goal"}})
+end)
+
+check.test("a target whose template became damaged meanwhile stays, whether the class is saved or not", function()
+	local saved = goal()
+	saved.global.templates.Goal = {"?", "-"}
+	local game = again(saved, {{class = "WARRIOR", saved = "Goal"}, "Goal"})
+	check.eq(game:heading(), "Primary")
+	check.eq(targets(game:logout(), "Other"), {{class = "WARRIOR", saved = "Goal"}, "Goal"})
+end)
+
 check.test("a target that can't be read stays, one that is gone does not", function()
 	local saved = goal()
 	saved.global.templates.Broken = "no template"

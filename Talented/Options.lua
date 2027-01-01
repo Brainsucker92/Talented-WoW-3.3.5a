@@ -34,6 +34,14 @@ function Talented:MustNotConfirmLearn()
 	return not Talented.db.profile.confirmlearn
 end
 
+-- For a name that several classes have, the template that can be applied. One of
+-- another class is refused later, with the reason.
+local function find_template(name)
+	local Saved, class, pet = Talented.Saved, select(2, UnitClass "player"), Talented.Learner.OfPet()
+	return Saved:Get(class, name) or Talented.Standard:Get(class, name)
+		or pet and Saved:Get(pet.class, name) or Saved:Named(name)[1]
+end
+
 Talented.options = {
 	desc = L["Talented - Talent Editor"],
 	type = "group",
@@ -158,8 +166,7 @@ Talented.options = {
 			dialogHidden = true,
 			order = 99,
 			set = function(_, name)
-				local class = select(2, UnitClass "player")
-				local template = Talented.Saved:Get(name) or Talented.Standard:Get(class, name)
+				local template = find_template(name)
 				if not template then
 					Talented:Print(L['Can not apply, unknown template "%s"'], name)
 					return

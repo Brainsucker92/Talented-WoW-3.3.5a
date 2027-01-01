@@ -4,13 +4,13 @@ local L = LibStub("AceLocale-3.0"):GetLocale("Talented")
 -------------------------------------------------------------------------------
 -- SavedTemplates.lua
 --
--- The templates that outlive the session, by name. The saved variables hold them
--- as text; they are read once at login and written once at logout, and nobody
--- else looks into them.
+-- The templates that outlive the session, by class and name: every class can have a
+-- template of the same name. The saved variables hold them as text; they are read
+-- once at login and written once at logout, and nobody else looks into them.
 --
 
 do
-	local pairs, type = pairs, type
+	local pairs, ipairs, type = pairs, ipairs, type
 
 	local Saved = {}
 	Talented.Saved = Saved
@@ -31,18 +31,36 @@ do
 		return template
 	end
 
+	-- Under a name there is usually one text, and only if several classes have a
+	-- template of that name a list of texts.
+	local function is_list(value)
+		return type(value) == "table" and type(value[1]) == "string"
+	end
+
+	local function put(self, template, name)
+		local class = template.class
+		self.templates[class] = self.templates[class] or {}
+		self.templates[class][name] = template
+		template.kind, template.name = "saved", name
+	end
+
 	-- texts: the table in the saved variables. Returns the names of those that
 	-- cannot be read; they stay in there as they are.
 	function Saved:Load(texts)
 		self.texts, self.templates, self.damaged = texts, {}, {}
 		local names = {}
 		for name, value in pairs(texts) do
-			local template = read(value)
-			if template then
-				template.kind, template.name = "saved", name
-				self.templates[name] = template
-			else
-				self.damaged[name] = true
+			local damaged = {}
+			for _, text in ipairs(is_list(value) and value or {value}) do
+				local template = read(text)
+				if template and not self:Get(template.class, name) then
+					put(self, template, name)
+				else
+					damaged[#damaged + 1] = text
+				end
+			end
+			if #damaged > 0 then
+				self.damaged[name] = damaged
 				names[#names + 1] = name
 			end
 		end
@@ -51,60 +69,77 @@ do
 	end
 
 	function Saved:Save()
-		local texts = {}
-		for name, template in pairs(self.templates) do
-			texts[name] = Talented.Template.ToText(template)
-		end
-		for name in pairs(self.texts) do
-			if not self.damaged[name] then
-				self.texts[name] = nil
+		local lists = {}
+		for _, templates in pairs(self.templates) do
+			for name, template in pairs(templates) do
+				lists[name] = lists[name] or {}
+				table.insert(lists[name], Talented.Template.ToText(template))
 			end
 		end
-		for name, text in pairs(texts) do
-			self.texts[name] = text
+		for _, list in pairs(lists) do
+			table.sort(list)
+		end
+		for name, damaged in pairs(self.damaged) do
+			lists[name] = lists[name] or {}
+			for _, text in ipairs(damaged) do
+				table.insert(lists[name], text)
+			end
+		end
+		wipe(self.texts)
+		for name, list in pairs(lists) do
+			self.texts[name] = #list > 1 and list or list[1]
 		end
 	end
 
-	function Saved:Get(name)
-		return self.templates[name]
+	function Saved:Get(class, name)
+		local templates = self.templates[class]
+		return templates and templates[name]
+	end
+
+	-- the templates of this name, of whatever class, in no particular order
+	function Saved:Named(name)
+		local list = {}
+		for _, templates in pairs(self.templates) do
+			list[#list + 1] = templates[name]
+		end
+		return list
 	end
 
 	-- whether there is one of this name that can't be read
 	function Saved:IsDamaged(name)
-		return self.damaged[name] == true
+		return self.damaged[name] ~= nil
 	end
 
-	-- for name, template in Saved:Each() do
-	function Saved:Each()
-		return pairs(self.templates)
+	-- for name, template in Saved:Each(class) do
+	function Saved:Each(class)
+		return pairs(self.templates[class] or {})
 	end
 
-	local function is_free(self, name)
-		return not self.templates[name] and not self.damaged[name]
+	-- nobody knows the class of a damaged one, so its name is taken for all of them
+	local function is_free(self, class, name)
+		return not self:Get(class, name) and not self.damaged[name]
 	end
 
 	-- saves the template under this name, or with a number behind it
 	function Saved:Add(template, name)
-		local count = 0
-		template.kind, template.name = "saved", name
-		while not is_free(self, template.name) do
+		local count, free = 0, name
+		while not is_free(self, template.class, free) do
 			count = count + 1
-			template.name = L["%s (%d)"]:format(name, count)
+			free = L["%s (%d)"]:format(name, count)
 		end
-		self.templates[template.name] = template
+		put(self, template, free)
 		return template
 	end
 
 	-- whether the template got the name
 	function Saved:Rename(template, name)
-		if type(name) ~= "string" or name == "" or not is_free(self, name) then return end
-		self.templates[template.name] = nil
-		template.name = name
-		self.templates[name] = template
+		if type(name) ~= "string" or name == "" or not is_free(self, template.class, name) then return false end
+		self:Remove(template)
+		put(self, template, name)
 		return true
 	end
 
 	function Saved:Remove(template)
-		self.templates[template.name] = nil
+		self.templates[template.class][template.name] = nil
 	end
 end

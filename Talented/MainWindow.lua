@@ -171,9 +171,10 @@ do
 		e:SetScript("OnEscapePressed", function(self) self:ClearFocus() end)
 		e:SetScript("OnEditFocusLost", function(self) self:SetText(view.template.name) end)
 		e:SetScript("OnEnterPressed", function(self)
-			Talented:UpdateTemplateName(view.template, self:GetText())
-			Talented:UpdateViews()
-			self:ClearFocus()
+			if Talented:UpdateTemplateName(view.template, self:GetText()) then
+				Talented:UpdateViews()
+				self:ClearFocus()
+			end -- otherwise the name stays there to be changed; Escape brings the old one back
 		end)
 		e:SetPoint("LEFT", parent.bglyphs, "RIGHT", 14, 1)
 		Window.AddTooltip(e, L["You can edit the name of the template here. You must press the Enter key to save your changes."])

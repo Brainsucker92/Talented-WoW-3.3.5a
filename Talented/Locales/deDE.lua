@@ -35,6 +35,7 @@ L["Toggle editing of talents."] = "Talente editieren ein-/ausschalten."
 L["Templates"] = "Vorlagen"
 L["Actions"] = "Aktionen"
 L["You can edit the name of the template here. You must press the Enter key to save your changes."] = "Du kannst den Namen der Vorlage hier ändern. Du musst Enter/Return drücken um Namensänderungen zu speichern."
+L["There is already a template named \"%s\" for this class. Please enter another name."] = "Für diese Klasse gibt es schon eine Vorlage mit dem Namen \"%s\". Bitte gib einen anderen Namen ein."
 
 L["Remove all talent points from this tree."] = "Alle Talentpunkte aus diesem Baum entfernen."
 L["Take back the last change"] = "Letzte Änderung rückgängig machen"

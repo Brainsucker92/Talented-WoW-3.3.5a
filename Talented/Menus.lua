@@ -76,10 +76,8 @@ do
 	-- it out.
 	local function list_class(class, make)
 		local list, color = {}, get_color(class)
-		for name, template in Talented.Saved:Each() do
-			if template.class == class then
-				list[#list + 1] = make(template, name, color)
-			end
+		for name, template in Talented.Saved:Each(class) do
+			list[#list + 1] = make(template, name, color)
 		end
 		table.sort(list, by_text)
 		local standard = Talented.Standard:Of(class)

@@ -16,7 +16,8 @@ always go there.
 _Avoid_: talent group, alternate
 
 **Saved Template**:
-A **Template** the player keeps under a name of its own. It can be edited, for any class.
+A **Template** the player keeps under a name of its own. It can be edited, for any class, and every
+character has it. Templates of different classes may have the same name.
 _Avoid_: stored template, database entry
 
 **Standard Template**:

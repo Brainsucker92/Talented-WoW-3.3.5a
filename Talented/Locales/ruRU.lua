@@ -38,6 +38,7 @@ L["Toggle editing of talents."] =  "Переключает режим редак
 L["Templates"] = "Шаблоны"
 L["Actions"] = "Действия"
 L["You can edit the name of the template here. You must press the Enter key to save your changes."] = "Здесь вы можете изменить название шаблона. Для сохранения изменений нажмите Enter."
+L["There is already a template named \"%s\" for this class. Please enter another name."] = "Для этого класса уже есть шаблон с именем \"%s\". Введите другое имя."
 
 L["Remove all talent points from this tree."] = "Удалить все очки талантов из этой ветки."
 L["Take back the last change"] = "Отменить последнее изменение"

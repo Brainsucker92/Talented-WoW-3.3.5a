@@ -163,6 +163,22 @@ check.test("talents that were learned before are kept and not counted again", fu
 		{3, 1, 2, 0})
 end)
 
+check.test("/talented apply takes the template of the own class, then that of the pet", function()
+	local game = wow.new{class = "HUNTER", free = {10}, pet = {class = "Cunning", free = 10}}
+	game:openTalents()
+	game:build("T", {{1, 1, 1}}, "MAGE")
+	game:apply("T")
+	check.eq({game.sent, last(game):match("match your (%a+)")}, {nil, "class"})
+	game:build("T", {{1, 1, 2}}, "Cunning")
+	game:apply("T")
+	game:answer()
+	check.eq(game.pet.ranks[1][1], 2)
+	game:build("T", {{1, 1, 3}})
+	game:apply("T")
+	game:answer()
+	check.eq({game.specs[1].ranks[1][1], game.pet.ranks[1][1]}, {3, 2})
+end)
+
 -- The question before
 
 local function asked(options, class)

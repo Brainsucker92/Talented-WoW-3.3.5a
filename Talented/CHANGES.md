@@ -14,6 +14,9 @@ addon.
   change, also an emptied tree. Each click goes one step further back. The steps are
   kept until you log out or reload the interface.
 - `/talented apply NAME` knows the standard templates of your class too.
+- Templates of different classes can have the same name. If a name is taken by another
+  template of the class, renaming says so and lets you change it; it used to do
+  nothing without a word.
 - "Apply template" asks before it spends the points, with the template, the spec and
   the number of points. Without "Confirm Learning" there is no question, as for
   single talents.
