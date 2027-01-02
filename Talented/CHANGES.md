@@ -3,7 +3,7 @@
 This is an altered version of Talented v2.4.6c by Jerry. It is not the original
 addon.
 
-## Unreleased
+## v2.5.1 (2027-01-02)
 
 - The standard templates, their talents and their glyphs, are preliminary and marked
   as such now: in the "Templates" menu, below the talents, in the glyph window and in

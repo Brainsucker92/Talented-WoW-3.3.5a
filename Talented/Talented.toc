@@ -3,7 +3,7 @@
 ## Name: Talented
 ## Notes: The Talent Template Editor (altered version, see CHANGES.md)
 ## Author: Jerry
-## Version: v2.5.0
+## Version: v2.5.1
 ## OptionalDeps: Ace3
 ## SavedVariables: TalentedDB
 ## X-Category: Interface Enhancements
